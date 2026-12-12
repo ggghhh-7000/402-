@@ -2,17 +2,21 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>茶會回饋表單</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #f7f5f0;
       color: #4a4238;
       display: flex;
       justify-content: center;
-      padding: 20px 15px;
+      padding: 20px 15px 56px;
       margin: 0;
+      min-height: 100vh;
     }
     .container {
       width: 100%;
@@ -45,7 +49,6 @@
       padding: 12px;
       border: 1.5px solid #dcd6cd;
       border-radius: 10px;
-      box-sizing: border-box;
       font-size: 15px;
       resize: vertical;
       min-height: 80px;
@@ -56,7 +59,7 @@
       outline: none;
       border-color: #5c7a56;
     }
-    button {
+    button[type="submit"] {
       width: 100%;
       padding: 14px;
       background-color: #5c7a56;
@@ -73,22 +76,22 @@
       user-select: none;
       -webkit-user-select: none;
     }
-    button:hover {
+    button[type="submit"]:hover {
       background-color: #496344;
     }
-    button:disabled {
+    button[type="submit"]:disabled {
       background-color: #a3b59f;
       cursor: not-allowed;
     }
-    button.charging {
+    button[type="submit"].charging {
       background-color: #6b7d47;
       box-shadow: 0 0 0 4px rgba(107, 125, 71, 0.2);
     }
-    button.ready-to-drag {
+    button[type="submit"].ready-to-drag {
       background-color: #8b5a2b;
       box-shadow: 0 8px 20px rgba(139, 90, 43, 0.35);
     }
-    button.rainbow-mode {
+    button[type="submit"].rainbow-mode {
       transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.15s ease;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
@@ -100,9 +103,57 @@
       line-height: 1.5;
       min-height: 21px;
     }
+
+    /* 送出按鈕下方的小圓圈與黃色感應區 */
+    .small-circle-slot {
+      margin-top: 18px;
+      height: 54px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    .small-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #b8b0a4;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      z-index: 50;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .small-circle:active {
+      cursor: grabbing;
+    }
+    .small-circle.yellow-charged {
+      background-color: #fdd835;
+      box-shadow: 0 0 0 5px rgba(253, 216, 53, 0.35), 0 6px 16px rgba(0,0,0,0.22);
+    }
+    .yellow-front-zone {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 24vw;
+      background-color: rgba(253, 216, 53, 0.22);
+      pointer-events: none;
+      z-index: 15;
+    }
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
+
+<!-- 解完彩虹黃色後出現的右側黃色感應區 -->
+<div class="yellow-front-zone hidden" id="yellowFrontZone"></div>
 
 <div class="container">
   <div class="card">
@@ -126,6 +177,11 @@
       <button type="submit" id="submitBtn">提交</button>
       <div id="status"></div>
     </form>
+
+    <!-- 送出按鈕下方的小圓圈 -->
+    <div class="small-circle-slot hidden" id="smallCircleSlot">
+      <div class="small-circle" id="smallCircle"></div>
+    </div>
   </div>
 </div>
 
@@ -138,11 +194,14 @@
   const submitBtn = document.getElementById('submitBtn');
   const statusDiv = document.getElementById('status');
 
-  // 🌈 完整隱藏機關：
+  const yellowFrontZone = document.getElementById('yellowFrontZone');
+  const smallCircleSlot = document.getElementById('smallCircleSlot');
+  const smallCircle = document.getElementById('smallCircle');
+
+  // 🌈 原本的隱藏機關（完整保留）：
   // 1. 長按按鈕 5 秒 -> 往下拖 -> 拖回原位
   // 2. 拖回原位後繼續按住不放，跳出「紅橙黃綠藍靛紫」每色停留 1 秒，重複 2 次
-  // 3. 在「第二次的黃」停留期間放開 -> 跳轉 /wahu
-  // 走錯、亂拖、或非第二次黃色時放開 / 逾時 -> 按鈕顯示「你給我尊重按鈕」
+  // 3. 在「第二次的黃」停留期間放開 -> 進入小圓圈接力關卡
   const HOLD_DURATION_MS = 5000;
   const DOWN_DRAG_THRESHOLD = 45;
   const RETURN_ORIGIN_TOLERANCE = 22;
@@ -160,7 +219,6 @@
     { name: '紫', bg: '#8e24aa', fg: '#ffffff' }
   ];
 
-  // 產生 2 輪紅橙黃綠藍靛紫序列
   const RAINBOW_SEQUENCE = [];
   let secondYellowIndex = -1;
   let yellowSeenCount = 0;
@@ -196,7 +254,188 @@
   let startY = 0;
   let suppressNextClick = false;
   let isUnlocking = false;
+  let isCircleStageActive = false;
 
+  // 🟡 小圓圈接力狀態：
+  // 1. 拖到黃色前面等待 5 秒
+  // 2. 等待小圓圈變成黃色
+  // 3. 再把小圓圈拖回原點 -> 跳轉 /wahu
+  const CIRCLE_WAIT_MS = 5000;
+  const CIRCLE_ORIGIN_TOLERANCE = 24;
+
+  let originCenterX = 0;
+  let originCenterY = 0;
+  let circleDragging = false;
+  let circleDragOffsetX = 0;
+  let circleDragOffsetY = 0;
+  let circleCurrentX = 0;
+  let circleCurrentY = 0;
+  let isCircleYellow = false;
+  let circleWaitTimer = null;
+
+  function clearCircleWaitTimer() {
+    if (circleWaitTimer !== null) {
+      clearTimeout(circleWaitTimer);
+      circleWaitTimer = null;
+    }
+  }
+
+  function recordCircleOrigin() {
+    const rect = smallCircle.getBoundingClientRect();
+    originCenterX = rect.left + rect.width / 2;
+    originCenterY = rect.top + rect.height / 2;
+  }
+
+  function resetCircleToOrigin(msg = '') {
+    clearCircleWaitTimer();
+    circleDragging = false;
+    isCircleYellow = false;
+    smallCircle.classList.remove('yellow-charged');
+    smallCircle.style.transform = '';
+    circleCurrentX = 0;
+    circleCurrentY = 0;
+    if (msg) {
+      statusDiv.style.color = '#c0392b';
+      statusDiv.textContent = msg;
+    }
+  }
+
+  function activateSmallCircleStage() {
+    isCircleStageActive = true;
+    yellowFrontZone.classList.remove('hidden');
+    smallCircleSlot.classList.remove('hidden');
+    resetCircleToOrigin();
+    requestAnimationFrame(() => {
+      recordCircleOrigin();
+    });
+  }
+
+  function isCircleNearYellowFront() {
+    const rect = smallCircle.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const zoneRect = yellowFrontZone.getBoundingClientRect();
+    // 黃色區域前面（左側靠近黃色區域的感應帶）
+    return cx >= zoneRect.left - 36 && cx <= zoneRect.right;
+  }
+
+  function isCircleBackAtOrigin() {
+    const rect = smallCircle.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    return Math.hypot(cx - originCenterX, cy - originCenterY) <= CIRCLE_ORIGIN_TOLERANCE;
+  }
+
+  function handleCircleMove(clientX, clientY) {
+    if (!isCircleStageActive || !circleDragging || isUnlocking) return;
+
+    const dx = clientX - circleDragOffsetX;
+    const dy = clientY - circleDragOffsetY;
+
+    circleCurrentX = dx;
+    circleCurrentY = dy;
+    smallCircle.style.transform = `translate(${circleCurrentX}px, ${circleCurrentY}px)`;
+
+    // 階段 A：還沒變黃之前，必須拖到黃色前面等待 5 秒
+    if (!isCircleYellow) {
+      if (isCircleNearYellowFront()) {
+        if (circleWaitTimer === null) {
+          circleWaitTimer = setTimeout(() => {
+            if (isCircleStageActive && !isCircleYellow && isCircleNearYellowFront() && !isUnlocking) {
+              isCircleYellow = true;
+              clearCircleWaitTimer();
+              smallCircle.classList.add('yellow-charged');
+              statusDiv.style.color = '#8b6f00';
+              statusDiv.textContent = '';
+            }
+          }, CIRCLE_WAIT_MS);
+        }
+      } else {
+        clearCircleWaitTimer();
+      }
+      return;
+    }
+
+    // 階段 B：已經變成黃色了，把小圓圈拖回原點
+    if (isCircleYellow && isCircleBackAtOrigin()) {
+      isUnlocking = true;
+      circleDragging = false;
+      clearCircleWaitTimer();
+      setTimeout(() => {
+        window.location.href = '/wahu';
+      }, 200);
+    }
+  }
+
+  function handleCircleStart(clientX, clientY) {
+    if (!isCircleStageActive || isUnlocking) return;
+    if (originCenterX === 0 && originCenterY === 0) {
+      recordCircleOrigin();
+    }
+    circleDragging = true;
+    circleDragOffsetX = clientX - circleCurrentX;
+    circleDragOffsetY = clientY - circleCurrentY;
+  }
+
+  function handleCircleEnd() {
+    if (!isCircleStageActive || !circleDragging || isUnlocking) return;
+    circleDragging = false;
+
+    // 還沒變黃就放開，重置回原點
+    if (!isCircleYellow) {
+      clearCircleWaitTimer();
+      resetCircleToOrigin('還沒等它變黃就放開啦！重來！');
+      return;
+    }
+
+    // 已經變黃但還沒拖回原點就放開，保留黃色狀態讓使用者繼續拖回原點
+    if (isCircleYellow && isCircleBackAtOrigin()) {
+      isUnlocking = true;
+      clearCircleWaitTimer();
+      setTimeout(() => {
+        window.location.href = '/wahu';
+      }, 200);
+    }
+  }
+
+  smallCircle.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) {
+      e.preventDefault();
+      handleCircleStart(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchmove', (e) => {
+    if (circleDragging && e.touches.length > 0) {
+      e.preventDefault();
+      handleCircleMove(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', handleCircleEnd);
+  window.addEventListener('touchcancel', handleCircleEnd);
+
+  smallCircle.addEventListener('mousedown', (e) => {
+    if (e.button === 0) {
+      handleCircleStart(e.clientX, e.clientY);
+    }
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (circleDragging) {
+      handleCircleMove(e.clientX, e.clientY);
+    }
+  });
+
+  window.addEventListener('mouseup', handleCircleEnd);
+
+  window.addEventListener('resize', () => {
+    if (isCircleStageActive && !circleDragging && !isCircleYellow) {
+      resetCircleToOrigin();
+      requestAnimationFrame(() => recordCircleOrigin());
+    }
+  });
+
+  // 🌈 原送出按鈕機關邏輯（完整保留）
   function clearHoldTimer() {
     if (holdTimer !== null) {
       clearTimeout(holdTimer);
@@ -257,9 +496,8 @@
     }
   }
 
-  function unlockPortal() {
-    if (isUnlocking) return;
-    isUnlocking = true;
+  function onRainbowSecondYellowReleased() {
+    if (isCircleStageActive || isUnlocking) return;
     clearHoldTimer();
     clearRainbowTimer();
     clearButtonInlineColors();
@@ -276,9 +514,7 @@
     submitBtn.style.transform = '';
     submitBtn.textContent = '提交';
 
-    setTimeout(() => {
-      window.location.href = '/wahu';
-    }, 200);
+    activateSmallCircleStage();
   }
 
   function applyRainbowStep(index) {
@@ -293,7 +529,6 @@
     rainbowTimer = setTimeout(() => {
       if (!isRainbowActive || isUnlocking) return;
 
-      // 如果剛結束的是「第二次的黃」且使用者仍未放開，視為錯過時機
       if (index === secondYellowIndex) {
         showRespect();
         return;
@@ -348,7 +583,6 @@
   function onPressMove(clientX, clientY) {
     if (!isHolding || isUnlocking) return;
 
-    // 彩虹變色進行中時，若手指亂滑偏離太多，視為不尊重按鈕
     if (isRainbowActive) {
       const distFromOrigin = Math.hypot(clientX - startX, clientY - startY);
       if (distFromOrigin > 55) {
@@ -360,7 +594,6 @@
     const dx = clientX - startX;
     const dy = clientY - startY;
 
-    // 還沒撐滿 5 秒就明顯拖動（超過 18px），視為不尊重按鈕
     if (!isFiveSecReady) {
       if (Math.hypot(dx, dy) > 18) {
         showRespect();
@@ -368,7 +601,6 @@
       return;
     }
 
-    // 撐滿 5 秒後進入拖曳階段：先往下拖，再拖回原位
     const clampedX = Math.max(-110, Math.min(110, dx));
     const clampedY = Math.max(-35, Math.min(150, dy));
     submitBtn.style.transform = `translate(${clampedX}px, ${clampedY}px)`;
@@ -382,7 +614,6 @@
       hasDraggedDown = true;
     }
 
-    // 拖回原本位置後，不放開手指直接進入彩虹變色階段
     if (hasDraggedDown && Math.hypot(dx, dy) <= RETURN_ORIGIN_TOLERANCE) {
       startRainbowSequence();
     }
@@ -391,10 +622,9 @@
   function onPressEnd() {
     if (!isHolding || isUnlocking) return;
 
-    // 彩虹階段放開：只有剛好在「第二次的黃」才通關！
     if (isRainbowActive) {
       if (rainbowStepIndex === secondYellowIndex) {
-        unlockPortal();
+        onRainbowSecondYellowReleased();
       } else {
         showRespect();
       }
@@ -404,23 +634,19 @@
     const wasReady = isFiveSecReady;
     const wasDraggedDown = hasDraggedDown;
 
-    // 已滿 5 秒且往下拖了但還沒拖回原位就放開
     if (wasReady && wasDraggedDown) {
       showRespect();
       return;
     }
 
-    // 已滿 5 秒但沒往下拖就放開
     if (wasReady && !wasDraggedDown) {
       resetState(false);
       return;
     }
 
-    // 未滿 5 秒放開
     resetState(hasDisrespected);
   }
 
-  // 觸控事件（iPhone / 手機）
   submitBtn.addEventListener('touchstart', (e) => {
     if (e.touches.length > 0) {
       onPressStart(e.touches[0].clientX, e.touches[0].clientY);
@@ -439,7 +665,6 @@
   window.addEventListener('touchend', onPressEnd);
   window.addEventListener('touchcancel', onPressEnd);
 
-  // 滑鼠事件（電腦測試用）
   submitBtn.addEventListener('mousedown', (e) => {
     if (e.button === 0) {
       onPressStart(e.clientX, e.clientY);
