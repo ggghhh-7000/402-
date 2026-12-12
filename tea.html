@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>茶會回饋表單 🍵</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f7f5f0;
+      color: #4a4238;
+      display: flex;
+      justify-content: center;
+      padding: 20px 15px;
+      margin: 0;
+    }
+    .container {
+      width: 100%;
+      max-width: 450px;
+    }
+    .card {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    h2 {
+      text-align: center;
+      color: #5c7a56;
+      margin-top: 0;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #dcd6cd;
+      border-radius: 10px;
+      box-sizing: border-box;
+      font-size: 15px;
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #5c7a56;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #5c7a56;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background-color: #496344;
+    }
+    button:disabled {
+      background-color: #a3b59f;
+      cursor: not-allowed;
+    }
+    #status {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    /* 維護者小藍字：無框、不是按鈕 */
+    .maintainer-footer {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .maintainer-link {
+      color: #3b82f6;
+      font-size: 12px;
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .maintainer-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h2>🍵 茶會小調查</h2>
+    <form id="teaForm">
+      <div class="form-group">
+        <label for="feeling">✨ 對我們茶會的感覺</label>
+        <textarea id="feeling" placeholder="覺得氣氛如何、點心好吃嗎？" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="feedback">💡 整體意見</label>
+        <textarea id="feedback" placeholder="有什麼我們可以做得更好的地方？" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="message">💌 有什麼想留言的嗎？</label>
+        <textarea id="message" placeholder="想對主辦單位或大家說的話～"></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">提交回饋 🚀</button>
+      <div id="status"></div>
+    </form>
+  </div>
+
+  <div class="maintainer-footer">
+    <a href="/wahu" class="maintainer-link">我是維護者</a>
+  </div>
+</div>
+
+<script>
+  const BIN_ID = '6b1cf0189ae09061bba94134';
+  const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
+  const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+  const KEY_HEADER = 'X-Access-Key';
+
+  const form = document.getElementById('teaForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusDiv = document.getElementById('status');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = '傳送中... ⏳';
+    statusDiv.textContent = '';
+
+    const newEntry = {
+      feeling: document.getElementById('feeling').value.trim(),
+      feedback: document.getElementById('feedback').value.trim(),
+      message: document.getElementById('message').value.trim(),
+      submittedAt: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })
+    };
+
+    try {
+      const getRes = await fetch(`${URL}/latest`, {
+        method: 'GET',
+        headers: { [KEY_HEADER]: API_KEY }
+      });
+      if (!getRes.ok) throw new Error('讀取失敗');
+      const getData = await getRes.json();
+
+      const currentList = getData.record.responses || [];
+      currentList.push(newEntry);
+
+      const putRes = await fetch(URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          [KEY_HEADER]: API_KEY
+        },
+        body: JSON.stringify({ responses: currentList })
+      });
+      if (!putRes.ok) throw new Error('寫入失敗');
+
+      statusDiv.style.color = '#5c7a56';
+      statusDiv.textContent = '✅ 感謝你的回饋！資料已成功送出～';
+      form.reset();
+    } catch (error) {
+      console.error(error);
+      statusDiv.style.color = '#d9534f';
+      statusDiv.textContent = '❌ 送出失敗！請稍後再試～';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '提交回饋 🚀';
+    }
+  });
+</script>
+
+</body>
+</html>
