@@ -121,7 +121,7 @@
     .round-btn {
       position: absolute;
       left: 50%;
-      top: 50%;
+      top: 72%;
       width: 78px;
       height: 78px;
       margin-left: -39px;
@@ -323,6 +323,7 @@
   }
 
   // 滿版無提示五色挑戰：
+  // 起點設在畫面下方空白處（不重疊中央紫色區域）
   // 1. 拖到最右邊黃色區域
   // 2. 拖到最左邊紅色區域
   // 3. 拖到最下面藍色區域
@@ -358,10 +359,11 @@
       }
     }
 
-    function placeAtCenter() {
+    function placeAtStartPosition() {
       const rect = fullArena.getBoundingClientRect();
       currentX = rect.width / 2;
-      currentY = rect.height / 2;
+      // 放在畫面下方 72% 處，避開中央紫色區塊與底部藍色區域
+      currentY = Math.min(rect.height * 0.72, rect.height * 0.82 - roundBtn.offsetHeight / 2);
       roundBtn.style.left = `${currentX}px`;
       roundBtn.style.top = `${currentY}px`;
     }
@@ -370,7 +372,7 @@
       clearPurpleTimer();
       isDragging = false;
       progress = 0;
-      placeAtCenter();
+      placeAtStartPosition();
       jokeMsg.textContent = msg;
     }
 
@@ -524,7 +526,7 @@
     };
     const handleResize = () => {
       if (!isDragging && progress === 0) {
-        placeAtCenter();
+        placeAtStartPosition();
       }
     };
 
@@ -538,7 +540,7 @@
     window.addEventListener('mouseup', onEnd);
     window.addEventListener('resize', handleResize);
 
-    placeAtCenter();
+    placeAtStartPosition();
 
     cleanupArena = () => {
       clearPurpleTimer();
