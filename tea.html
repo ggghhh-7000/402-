@@ -30,8 +30,6 @@
       color: #5c7a56;
       margin-top: 0;
       margin-bottom: 24px;
-      user-select: none;
-      -webkit-user-select: none;
     }
     .form-group {
       margin-bottom: 18px;
@@ -68,7 +66,7 @@
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s, transform 0.15s ease;
+      transition: background 0.2s, transform 0.18s ease;
       position: relative;
       z-index: 20;
       touch-action: none;
@@ -84,8 +82,8 @@
     }
     button.dragging {
       transition: none;
-      background-color: #3f5e3a;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      background-color: #b85d28;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
     #status {
       text-align: center;
@@ -101,7 +99,7 @@
 
 <div class="container">
   <div class="card">
-    <h2 id="secretTitle">茶會小調查</h2>
+    <h2>茶會小調查</h2>
     <form id="teaForm">
       <div class="form-group">
         <label for="feeling">對我們茶會的感覺</label>
@@ -131,89 +129,96 @@
 
   const form = document.getElementById('teaForm');
   const submitBtn = document.getElementById('submitBtn');
-  const secretTitle = document.getElementById('secretTitle');
   const statusDiv = document.getElementById('status');
 
-  // 🏋️‍♂️ 隱藏機關：按住「提交」按鈕一路往上拖到「茶會小調查」標題，即跳轉 /wahu
+  // 🪤 隱藏機關：按住「提交」按鈕往下拽超過 80px，再往上甩回來即跳轉 /wahu
   let isDragging = false;
   let startY = 0;
-  let currentOffsetY = 0;
-  let hasMovedEnough = false;
+  let maxDownOffset = 0;
+  let hasDraggedDownEnough = false;
   let suppressNextClick = false;
+  let isUnlocking = false;
 
-  function resetButtonPosition() {
+  const DOWN_THRESHOLD = 80; // 往下拽至少 80px 才算被拽下去
+
+  function resetButtonState() {
     isDragging = false;
-    currentOffsetY = 0;
+    maxDownOffset = 0;
+    hasDraggedDownEnough = false;
     submitBtn.classList.remove('dragging');
     submitBtn.style.transform = '';
-    submitBtn.textContent = '提交';
-  }
-
-  function checkReachedTitle() {
-    const btnRect = submitBtn.getBoundingClientRect();
-    const titleRect = secretTitle.getBoundingClientRect();
-    // 當按鈕頂端或中心越過標題底部區域，視為成功扛到標題
-    return btnRect.top <= titleRect.bottom + 8;
-  }
-
-  function handleDragStart(clientY) {
-    if (submitBtn.disabled) return;
-    isDragging = true;
-    startY = clientY;
-    currentOffsetY = 0;
-    hasMovedEnough = false;
-    submitBtn.classList.add('dragging');
-  }
-
-  function handleDragMove(clientY) {
-    if (!isDragging) return;
-    const deltaY = clientY - startY;
-    // 只允許往上拖（deltaY < 0）
-    if (deltaY < 0) {
-      currentOffsetY = deltaY;
-      submitBtn.style.transform = `translateY(${currentOffsetY}px)`;
-
-      if (Math.abs(deltaY) > 15) {
-        hasMovedEnough = true;
-      }
-
-      const btnRect = submitBtn.getBoundingClientRect();
-      const titleRect = secretTitle.getBoundingClientRect();
-      const totalDistance = Math.max(1, btnRect.top - titleRect.bottom);
-      const progress = Math.min(1, Math.max(0, Math.abs(deltaY) / totalDistance));
-
-      if (progress > 0.75) {
-        submitBtn.textContent = '好重…快到頂了…';
-      } else if (progress > 0.3) {
-        submitBtn.textContent = '往上扛中…';
-      }
-
-      if (checkReachedTitle()) {
-        isDragging = false;
-        suppressNextClick = true;
-        submitBtn.textContent = '登頂成功，開門放行！';
-        statusDiv.style.color = '#5c7a56';
-        statusDiv.textContent = '登頂成功，正在前往後台。';
-        setTimeout(() => {
-          window.location.href = '/wahu';
-        }, 250);
-      }
-    } else {
-      currentOffsetY = 0;
-      submitBtn.style.transform = '';
+    if (!isUnlocking) {
       submitBtn.textContent = '提交';
     }
   }
 
+  function triggerSecretPortal() {
+    if (isUnlocking) return;
+    isUnlocking = true;
+    isDragging = false;
+    suppressNextClick = true;
+    submitBtn.classList.remove('dragging');
+    submitBtn.style.transform = '';
+    submitBtn.textContent = '好啦好啦不鬧了，後台大門幫你開！';
+    statusDiv.style.color = '#5c7a56';
+    statusDiv.textContent = '已開啟後台傳送門，正在前往 /wahu。';
+
+    setTimeout(() => {
+      window.location.href = '/wahu';
+    }, 300);
+  }
+
+  function handleDragStart(clientY) {
+    if (submitBtn.disabled || isUnlocking) return;
+    isDragging = true;
+    startY = clientY;
+    maxDownOffset = 0;
+    hasDraggedDownEnough = false;
+    submitBtn.classList.add('dragging');
+  }
+
+  function handleDragMove(clientY) {
+    if (!isDragging || isUnlocking) return;
+    const deltaY = clientY - startY;
+
+    // 往下拖曳（deltaY > 0）
+    if (deltaY > 0) {
+      submitBtn.style.transform = `translateY(${deltaY}px)`;
+      if (deltaY > maxDownOffset) {
+        maxDownOffset = deltaY;
+      }
+      if (maxDownOffset >= DOWN_THRESHOLD) {
+        hasDraggedDownEnough = true;
+        submitBtn.textContent = '喂！你要把我拖去哪裡？！';
+      } else {
+        submitBtn.textContent = '提交';
+      }
+    } else {
+      // 曾經往下拽超過門檻，現在往上甩回來（deltaY <= maxDownOffset - 35 或回到起點附近）
+      submitBtn.style.transform = `translateY(${Math.max(0, deltaY)}px)`;
+      if (hasDraggedDownEnough && deltaY <= maxDownOffset - 40) {
+        triggerSecretPortal();
+      }
+    }
+  }
+
   function handleDragEnd() {
-    if (!isDragging) return;
-    if (hasMovedEnough) {
+    if (!isDragging || isUnlocking) return;
+
+    if (hasDraggedDownEnough) {
+      // 往下拽夠深之後放開，也視為甩回來開門
+      triggerSecretPortal();
+      return;
+    }
+
+    if (maxDownOffset > 12) {
       suppressNextClick = true;
       setTimeout(() => {
         suppressNextClick = false;
-      }, 50);
+      }, 60);
     }
-    resetButtonPosition();
+
+    resetButtonState();
   }
 
   // 觸控事件（iPhone / 手機）
@@ -266,8 +271,7 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // 若剛完成拖曳手勢，忽略這一次順便觸發的 click
-    if (suppressNextClick) {
+    if (suppressNextClick || isUnlocking) {
       suppressNextClick = false;
       return;
     }
@@ -313,8 +317,10 @@
       statusDiv.style.color = '#d9534f';
       statusDiv.textContent = error.message || '送出失敗，請稍後再試。';
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = '提交';
+      if (!isUnlocking) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '提交';
+      }
     }
   });
 </script>
