@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>茶會回饋表單 🍵</title>
+  <title>茶會回饋表單</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -49,6 +49,7 @@
       resize: vertical;
       min-height: 80px;
       font-family: inherit;
+      color: #4a4238;
     }
     textarea:focus {
       outline: none;
@@ -78,8 +79,8 @@
       margin-top: 15px;
       font-size: 14px;
       font-weight: bold;
+      line-height: 1.5;
     }
-    /* 維護者小藍字：無框、不是按鈕 */
     .maintainer-footer {
       text-align: center;
       margin-top: 20px;
@@ -101,24 +102,24 @@
 
 <div class="container">
   <div class="card">
-    <h2>🍵 茶會小調查</h2>
+    <h2>茶會小調查</h2>
     <form id="teaForm">
       <div class="form-group">
-        <label for="feeling">✨ 對我們茶會的感覺</label>
-        <textarea id="feeling" placeholder="覺得氣氛如何、點心好吃嗎？" required></textarea>
+        <label for="feeling">對我們茶會的感覺</label>
+        <textarea id="feeling" required></textarea>
       </div>
 
       <div class="form-group">
-        <label for="feedback">💡 整體意見</label>
-        <textarea id="feedback" placeholder="有什麼我們可以做得更好的地方？" required></textarea>
+        <label for="feedback">整體意見</label>
+        <textarea id="feedback" required></textarea>
       </div>
 
       <div class="form-group">
-        <label for="message">💌 有什麼想留言的嗎？</label>
-        <textarea id="message" placeholder="想對主辦單位或大家說的話～"></textarea>
+        <label for="message">有什麼想留言的嗎？</label>
+        <textarea id="message"></textarea>
       </div>
 
-      <button type="submit" id="submitBtn">提交回饋 🚀</button>
+      <button type="submit" id="submitBtn">提交</button>
       <div id="status"></div>
     </form>
   </div>
@@ -132,16 +133,30 @@
   const BIN_ID = '6b1cf0189ae09061bba94134';
   const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
   const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
-  const KEY_HEADER = 'X-Access-Key';
 
   const form = document.getElementById('teaForm');
   const submitBtn = document.getElementById('submitBtn');
   const statusDiv = document.getElementById('status');
 
+  // 自動嘗試 X-Access-Key 與 X-Master-Key，避免金鑰類型不符導致連線失敗
+  async function fetchBinWithAutoKey(endpoint, options = {}) {
+    const keyHeaders = ['X-Access-Key', 'X-Master-Key'];
+    let lastRes = null;
+
+    for (const headerName of keyHeaders) {
+      const headers = Object.assign({}, options.headers, { [headerName]: API_KEY });
+      const res = await fetch(endpoint, Object.assign({}, options, { headers }));
+      if (res.ok) return res;
+      lastRes = res;
+      if (res.status !== 401 && res.status !== 403) break;
+    }
+    return lastRes;
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     submitBtn.disabled = true;
-    submitBtn.textContent = '傳送中... ⏳';
+    submitBtn.textContent = '傳送中...';
     statusDiv.textContent = '';
 
     const newEntry = {
@@ -152,36 +167,38 @@
     };
 
     try {
-      const getRes = await fetch(`${URL}/latest`, {
-        method: 'GET',
-        headers: { [KEY_HEADER]: API_KEY }
-      });
-      if (!getRes.ok) throw new Error('讀取失敗');
+      const getRes = await fetchBinWithAutoKey(`${URL}/latest`, { method: 'GET' });
+      if (!getRes.ok) {
+        const errData = await getRes.json().catch(() => ({}));
+        throw new Error(`讀取失敗 (${getRes.status})：${errData.message || '請檢查 Bin ID 或金鑰'}`);
+      }
       const getData = await getRes.json();
 
-      const currentList = getData.record.responses || [];
+      // 相容不同的初始 JSON 格式
+      const record = getData.record || {};
+      const currentList = Array.isArray(record.responses) ? record.responses : [];
       currentList.push(newEntry);
 
-      const putRes = await fetch(URL, {
+      const putRes = await fetchBinWithAutoKey(URL, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          [KEY_HEADER]: API_KEY
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ responses: currentList })
       });
-      if (!putRes.ok) throw new Error('寫入失敗');
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(`寫入失敗 (${putRes.status})：${errData.message || '請確認寫入權限'}`);
+      }
 
       statusDiv.style.color = '#5c7a56';
-      statusDiv.textContent = '✅ 感謝你的回饋！資料已成功送出～';
+      statusDiv.textContent = '感謝你的回饋，資料已成功送出。';
       form.reset();
     } catch (error) {
       console.error(error);
       statusDiv.style.color = '#d9534f';
-      statusDiv.textContent = '❌ 送出失敗！請稍後再試～';
+      statusDiv.textContent = error.message || '送出失敗，請稍後再試。';
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = '提交回饋 🚀';
+      submitBtn.textContent = '提交';
     }
   });
 </script>
