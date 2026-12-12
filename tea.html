@@ -197,7 +197,7 @@
     .oauth-consent-row {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 10px;
       background: #f4f8ff;
       border: 1.5px solid #c9defc;
@@ -232,12 +232,14 @@
       font-weight: 600;
       color: #243b53;
       text-align: left;
+      line-height: 1.4;
     }
     .oauth-gag-tip {
-      min-height: 20px;
+      min-height: 24px;
       font-size: 12px;
       color: #8b5a2b;
       font-weight: 600;
+      line-height: 1.4;
       margin-bottom: 16px;
     }
     .oauth-login-btn {
@@ -302,7 +304,7 @@
 <!-- 搞笑 OAuth 登入視窗 -->
 <div class="oauth-backdrop hidden" id="oauthModalBackdrop">
   <div class="oauth-modal" role="dialog" aria-modal="true" aria-labelledby="oauthModalTitle">
-    <div class="oauth-badge">WAHU AUTH 2.0（搞笑版）</div>
+    <div class="oauth-badge">WAHU AUTH 9000（極度不正經版）</div>
     <h3 class="oauth-title" id="oauthModalTitle">登入後台</h3>
 
     <div class="oauth-identity-box">
@@ -311,10 +313,10 @@
 
     <div class="oauth-consent-row" id="oauthConsentToggle">
       <span class="oauth-check-mark" id="oauthCheckMark">✓</span>
-      <span class="oauth-consent-text">同意取用（更好笑的）</span>
+      <span class="oauth-consent-text" id="oauthConsentText">同意取用</span>
     </div>
 
-    <div class="oauth-gag-tip" id="oauthGagTip">已預設勾選：同意把所有茶會笑話打包交給維護者！😂</div>
+    <div class="oauth-gag-tip" id="oauthGagTip"></div>
 
     <button type="button" class="oauth-login-btn" id="oauthLoginBtn">登入</button>
   </div>
@@ -336,40 +338,145 @@
   const oauthModalBackdrop = document.getElementById('oauthModalBackdrop');
   const oauthConsentToggle = document.getElementById('oauthConsentToggle');
   const oauthCheckMark = document.getElementById('oauthCheckMark');
+  const oauthConsentText = document.getElementById('oauthConsentText');
   const oauthGagTip = document.getElementById('oauthGagTip');
   const oauthLoginBtn = document.getElementById('oauthLoginBtn');
 
+  // 20 組完全不重複的爆笑勾選條款＋對應吐槽
+  const FUNNY_OAUTH_CLAUSES = [
+    {
+      clause: '同意取用我今天還沒喝完的半杯手搖飲',
+      onCheck: '太好了！那杯半糖少冰歸後台伺服器了！🧋😎',
+      onUncheck: '竟然護食不給喝？小氣鬼維護者！🙄'
+    },
+    {
+      clause: '同意承認自己其實只是想偷看誰寫了什麼八卦',
+      onCheck: '誠實豆沙包認證！偷看八卦光明正大！👀🤣',
+      onUncheck: '想裝清高不承認？嘴角都笑歪了啦！😏'
+    },
+    {
+      clause: '同意把我的靈魂抵押給一顆超商茶葉蛋',
+      onCheck: '成交！靈魂已兌換成滷得入味的茶葉蛋一枚！🥚✨',
+      onUncheck: '取消抵押？看來你今天不想吃茶葉蛋了！😂'
+    },
+    {
+      clause: '同意今天晚上絕對不偷吃宵夜（騙人的）',
+      onCheck: '立下這個荒謬的誓言，宵夜攤老闆會哭喔！🍗😂',
+      onUncheck: '果然誠實！宵夜才是人生真理！🍕🔥'
+    },
+    {
+      clause: '同意讓後台把所有客人的笑話打包塞進我腦袋',
+      onCheck: '大腦容量即將爆載，請準備好笑到肚子痛！🧠💥',
+      onUncheck: '怕笑死就取消勾選了？膽小鬼！😜'
+    },
+    {
+      clause: '同意在心裡對這顆登入按鈕鞠躬三秒鐘',
+      onCheck: '一鞠躬、二鞠躬、三鞠躬！按鈕表示很受用！🙇‍♂️✨',
+      onUncheck: '連鞠躬都省了？這按鈕好委屈！🥺'
+    },
+    {
+      clause: '同意取用我剛才按按鈕時不小心擠出來的表情包',
+      onCheck: '已截圖存檔，準備做成茶會限定貼圖！📸🤣',
+      onUncheck: '想銷毀黑歷史？可惜已經來不及囉！😎'
+    },
+    {
+      clause: '同意承認這套關卡設計得根本是整人專家等級',
+      onCheck: '終於有人說出大實話了，掌聲鼓勵！👏😂',
+      onUncheck: '竟然覺得還不夠難？下次再加十關！😈'
+    },
+    {
+      clause: '同意把所有的壞心情都丟進茶壺裡煮沸蒸發',
+      onCheck: '壞心情已變成白煙飄走，只剩茶香跟好笑！🍵💨',
+      onUncheck: '硬要把壞心情留著？不准！再勾回來！😤'
+    },
+    {
+      clause: '同意今天看到貓咪或狗狗一定要在心裡喊一聲好可愛',
+      onCheck: '這條款太合理了，根本不用思考直接勾！🐱🐶❤️',
+      onUncheck: '連可愛動物都不想喊？你今天沒睡飽吧！😴'
+    },
+    {
+      clause: '同意授權後台替我拍拍肩膀說「辛苦了維護者」',
+      onCheck: '拍拍～拖了這麼久才來到這裡，真的辛苦了！🙌😂',
+      onUncheck: '不需要拍拍？那我只好默默收回手了！🖐️'
+    },
+    {
+      clause: '同意取用我此刻正在憋笑的臉部肌肉能量',
+      onCheck: '笑意發電啟動！後台燈泡瞬間亮到刺眼！💡🤣',
+      onUncheck: '憋笑能量中斷，燈光稍微暗了一點～🕯️'
+    },
+    {
+      clause: '同意承認我剛剛在等小圓圈變黃時差點睡著',
+      onCheck: '五秒鐘像五年一樣長，真的會度估啦！🥱💤',
+      onUncheck: '眼睛瞪得像銅鈴？那算你專注力滿分！👀'
+    },
+    {
+      clause: '同意把這場茶會的快樂指數調到 999% 上限',
+      onCheck: '快樂指數已破表，系統快要承受不住啦！🎉🔥',
+      onUncheck: '調低快樂指數？茶會小精靈會抗議的！🧚‍♀️'
+    },
+    {
+      clause: '同意取用我今天最得意的一句冷笑話',
+      onCheck: '冷笑話已存入冷氣庫，夏天吹起來超涼！❄️😂',
+      onUncheck: '怕冷笑話凍傷伺服器？算你貼心！🧣'
+    },
+    {
+      clause: '同意在心裡默念「我是宇宙第一神手維護者」',
+      onCheck: '神手稱號已頒發！手指靈活度榮譽榜第一名！🏆😎',
+      onUncheck: '謙虛過頭了啦，敢玩這關就是神手！✌️'
+    },
+    {
+      clause: '同意讓茶會留言簿用最浮誇的語氣迎接我',
+      onCheck: '貴賓駕到！全場留言排排站立正敬禮！🫡✨',
+      onUncheck: '想要低調潛入？留言簿還是忍不住偷笑！🤭'
+    },
+    {
+      clause: '同意取用我接下來五分鐘的專注力（大概吧）',
+      onCheck: '五分鐘專注力已簽收，希望不會半路分心！⏳🤣',
+      onUncheck: '誠實承認五分鐘都撐不住，笑死！😂'
+    },
+    {
+      clause: '同意把所有按錯重來的怨念全部轉換成笑聲',
+      onCheck: '怨念變笑聲，哈哈哈哈哈哈哈哈！😂🎶',
+      onUncheck: '怨念還在？沒關係，進後台看完留言就消了！🍵'
+    },
+    {
+      clause: '同意按下登入後立刻去喝一口水潤潤喉嚨',
+      onCheck: '笑完記得喝水，才不會笑到缺水喔！💧😄',
+      onUncheck: '渴死也要先看後台？這才是真維護者！🔥'
+    }
+  ];
+
   let isConsentChecked = true;
   let isUnlocking = false;
+  let currentClauseObj = FUNNY_OAUTH_CLAUSES[0];
+  let lastClauseIndex = -1;
 
-  const UNCHECK_JOKES = [
-    '取消勾選了？沒關係，反正維護者說了算！😎',
-    '想裝正經不勾？這後台本來就不正經！🤣',
-    '勾勾取消，笑點加倍（但還是會放你進去）！😂'
-  ];
-  const CHECK_JOKES = [
-    '已預設勾選：同意把所有茶會笑話打包交給維護者！😂',
-    '勾起來了！好笑程度正式突破天際！🎉',
-    '聰明！勾選同意取用更好笑的茶會內容！🍵'
-  ];
-  let toggleCounter = 0;
+  function pickNextFunnyClause() {
+    let idx = Math.floor(Math.random() * FUNNY_OAUTH_CLAUSES.length);
+    if (FUNNY_OAUTH_CLAUSES.length > 1 && idx === lastClauseIndex) {
+      idx = (idx + 1) % FUNNY_OAUTH_CLAUSES.length;
+    }
+    lastClauseIndex = idx;
+    return FUNNY_OAUTH_CLAUSES[idx];
+  }
 
   function openOAuthModal() {
+    currentClauseObj = pickNextFunnyClause();
     isConsentChecked = true;
+    oauthConsentText.textContent = `同意取用：${currentClauseObj.clause}`;
     oauthCheckMark.classList.remove('unchecked');
-    oauthGagTip.textContent = '已預設勾選：同意把所有茶會笑話打包交給維護者！😂';
+    oauthGagTip.textContent = `已預設勾選！${currentClauseObj.onCheck}`;
     oauthModalBackdrop.classList.remove('hidden');
   }
 
   oauthConsentToggle.addEventListener('click', () => {
     isConsentChecked = !isConsentChecked;
-    toggleCounter++;
     if (isConsentChecked) {
       oauthCheckMark.classList.remove('unchecked');
-      oauthGagTip.textContent = CHECK_JOKES[toggleCounter % CHECK_JOKES.length];
+      oauthGagTip.textContent = currentClauseObj.onCheck;
     } else {
       oauthCheckMark.classList.add('unchecked');
-      oauthGagTip.textContent = UNCHECK_JOKES[toggleCounter % UNCHECK_JOKES.length];
+      oauthGagTip.textContent = currentClauseObj.onUncheck;
     }
   });
 
