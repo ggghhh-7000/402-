@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>茶會回饋後台 📋</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f7f5f0;
+      color: #4a4238;
+      display: flex;
+      justify-content: center;
+      padding: 20px 15px;
+      margin: 0;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+    .card {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    /* 維護者確認閘門樣式 🛡️ */
+    .gate-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+    .gate-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #5c7a56;
+      margin-bottom: 10px;
+    }
+    .gate-desc {
+      font-size: 14px;
+      color: #7a7064;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+    .confirm-btn {
+      width: 100%;
+      padding: 14px;
+      background-color: #5c7a56;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .confirm-btn:hover {
+      background-color: #496344;
+    }
+    /* 後台列表樣式 📋 */
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    h2 {
+      color: #5c7a56;
+      margin: 0;
+      font-size: 20px;
+    }
+    .refresh-btn {
+      background: #eef3ed;
+      color: #5c7a56;
+      border: 1px solid #c5d6c2;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .entry-card {
+      background: #faf9f6;
+      border: 1px solid #e6e0d6;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .entry-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8c8275;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed #e6e0d6;
+      padding-bottom: 6px;
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #d9534f;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .entry-item {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .entry-label {
+      font-weight: bold;
+      color: #5c7a56;
+    }
+    .back-footer {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .back-link {
+      color: #3b82f6;
+      font-size: 12px;
+      text-decoration: none;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 第一步：先顯示確認畫面 -->
+  <div class="card" id="gateCard">
+    <div class="gate-box">
+      <div class="gate-title">🔐 茶會後台確認</div>
+      <div class="gate-desc">此頁面包含茶會回饋與留言資料，請先確認你的身分後再開啟。</div>
+      <button type="button" class="confirm-btn" onclick="confirmMaintainer()">我確認我是維護者 ✅</button>
+    </div>
+  </div>
+
+  <!-- 第二步：按下確認後才顯示的後台內容 -->
+  <div class="card hidden" id="adminCard">
+    <div class="admin-header">
+      <h2>📋 回饋總覽 (<span id="totalCount">0</span>)</h2>
+      <button class="refresh-btn" onclick="loadResponses()">🔄 重新整理</button>
+    </div>
+    <div id="responsesList">
+      <p style="text-align: center; color: #8c8275;">載入中... ⏳</p>
+    </div>
+  </div>
+
+  <div class="back-footer">
+    <a href="/" class="back-link">← 回到問卷首頁</a>
+  </div>
+</div>
+
+<script>
+  const BIN_ID = '6b1cf0189ae09061bba94134';
+  const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
+  const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+  const KEY_HEADER = 'X-Access-Key';
+
+  let allResponses = [];
+
+  // 按下「我確認我是維護者」後才顯示後台並讀取資料
+  function confirmMaintainer() {
+    document.getElementById('gateCard').classList.add('hidden');
+    document.getElementById('adminCard').classList.remove('hidden');
+    loadResponses();
+  }
+
+  async function loadResponses() {
+    const listDiv = document.getElementById('responsesList');
+    const countSpan = document.getElementById('totalCount');
+    listDiv.innerHTML = '<p style="text-align: center; color: #8c8275;">正在泡茶讀取資料... 🍵⏳</p>';
+
+    try {
+      const res = await fetch(`${URL}/latest`, {
+        method: 'GET',
+        headers: { [KEY_HEADER]: API_KEY }
+      });
+      if (!res.ok) throw new Error('讀取失敗');
+      const data = await res.json();
+
+      allResponses = data.record.responses || [];
+      countSpan.textContent = allResponses.length;
+
+      if (allResponses.length === 0) {
+        listDiv.innerHTML = '<p style="text-align: center; color: #8c8275;">目前還沒有人留言喔，快去搶頭香！🌱</p>';
+        return;
+      }
+
+      listDiv.innerHTML = [...allResponses].reverse().map((item, revIndex) => {
+        const realIndex = allResponses.length - 1 - revIndex;
+        return `
+          <div class="entry-card">
+            <div class="entry-meta">
+              <span>#${realIndex + 1} • ${item.submittedAt || '無時間紀錄'}</span>
+              <button class="delete-btn" onclick="deleteEntry(${realIndex})">🗑️ 刪除</button>
+            </div>
+            <div class="entry-item"><span class="entry-label">✨ 茶會感覺：</span>${escapeHTML(item.feeling)}</div>
+            <div class="entry-item"><span class="entry-label">💡 整體意見：</span>${escapeHTML(item.feedback)}</div>
+            <div class="entry-item"><span class="entry-label">💌 特別留言：</span>${item.message ? escapeHTML(item.message) : '（無）'}</div>
+          </div>
+        `;
+      }).join('');
+
+    } catch (error) {
+      console.error(error);
+      listDiv.innerHTML = '<p style="text-align: center; color: #d9534f;">❌ 讀取失敗，請確認金鑰權限或網路連線！</p>';
+    }
+  }
+
+  async function deleteEntry(index) {
+    if (!confirm('確定要刪除這筆留言嗎？刪除後無法復原喔！')) return;
+
+    allResponses.splice(index, 1);
+    try {
+      const putRes = await fetch(URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          [KEY_HEADER]: API_KEY
+        },
+        body: JSON.stringify({ responses: allResponses })
+      });
+      if (!putRes.ok) throw new Error('刪除失敗');
+      loadResponses();
+    } catch (error) {
+      alert('❌ 刪除失敗，請稍後再試！');
+    }
+  }
+
+  function escapeHTML(str) {
+    if (!str) return '';
+    return str.replace(/[&<>'"]/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[tag]));
+  }
+</script>
+
+</body>
+</html>
