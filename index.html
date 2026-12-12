@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>詳細內容與資訊導覽</title>
   <style>
     * {
@@ -18,7 +18,8 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      min-height: 100dvh;
+      padding: 20px 20px calc(56px + env(safe-area-inset-bottom));
     }
 
     .container {
@@ -84,25 +85,23 @@
       <a href="https://docs.google.com/forms/d/e/1FAIpQLSfL5aeS_dwhueSkEnDPnbzqmCflyIxHwWDI0IBiKlzW34DO8A/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" class="nav-btn">前往表單</a>
       
       <!-- 按鈕 5 -->
-      <a href="https://zh.wikipedia.org/wiki/%E6%9D%B1%E6%96%B9%E7%BE%8E%E4%BA%BA%E8%8C%B6" target="_blankl" rel="noopener noreferrer" class="nav-btn">前往維基百科</a>
+      <a href="https://zh.wikipedia.org/wiki/%E6%9D%B1%E6%96%B9%E7%BE%8E%E4%BA%BA%E8%8C%B6" target="_blank" rel="noopener noreferrer" class="nav-btn">前往維基百科</a>
 
       <!-- 按鈕 6 -->
-      <a href="https://youtu.be/6IA-7tqnSU8" target=_blankl" rel="noopener noreferrer" class="nav-btn">查看YouTube影片</a>
+      <a href="https://youtu.be/6IA-7tqnSU8" target="_blank" rel="noopener noreferrer" class="nav-btn">查看YouTube影片</a>
 
       <!-- 按鈕 7 -->
-      <a href="https://canva.link/gysfi5dj4n2vtsz" target=_blankl" rel="noopener noreferrer" class="nav-btn">查看我們的錄音影片</a>
+      <a href="https://canva.link/gysfi5dj4n2vtsz" target="_blank" rel="noopener noreferrer" class="nav-btn">查看我們的錄音影片</a>
       
       <!-- 按鈕 8 -->
       <a href="/有需要幫忙.txt" class="nav-btn">看看別人的建議</a>
 
       <!-- 按鈕 9 -->
       <a href="/tea.html" class="nav-btn">填寫我們全班茶會的總體意見</a>
-     
-      
-      
     </div>
   </div>
-<div style="position:fixed;left:0;right:0;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));text-align:center;z-index:9999;pointer-events:none;transform:translateZ(0);"><span id="wahuMaintainer" style="pointer-events:auto;color:#1e88e5;font-size:13px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" onclick="(function(el){el._t=(el._t||[]).filter(function(n){return Date.now()-n<=5000});el._t.push(Date.now());if(el._t.length>=15){el._t=[];location.href='/wahu.html';}})(this)">我是維護者</span></div>
+
+  <div style="position:fixed;left:0;right:0;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));text-align:center;z-index:9999;pointer-events:none;transform:translate3d(0,0,0);"><span id="wahuMaintainer" style="pointer-events:auto;color:#1e88e5;font-size:13px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" onclick="(function(el){el._t=(el._t||[]).filter(function(n){return Date.now()-n<=5000});el._t.push(Date.now());if(el._t.length>=15){el._t=[];location.href='/wahu.html';}})(this)">我是維護者</span></div>
 
 </body>
 </html>
