@@ -18,7 +18,7 @@
       color: #4a4238;
       overflow: hidden;
     }
-    /* 三次確認卡片 */
+    /* 多次確認卡片 */
     .confirm-screen {
       width: 100%;
       height: 100%;
@@ -245,7 +245,7 @@
 </head>
 <body>
 
-<!-- 三次確認畫面 -->
+<!-- 10 次確認畫面 -->
 <div class="confirm-screen" id="confirmScreen">
   <div class="confirm-card" id="confirmCard"></div>
 </div>
@@ -297,15 +297,23 @@
   const entriesList = document.getElementById('entriesList');
   const refreshBtn = document.getElementById('refreshBtn');
 
+  const TOTAL_CONFIRMS = 10;
   let cleanupArena = null;
 
   function renderConfirmStep(step) {
-    const steps = [
-      { title: '第一次確認', desc: '確定要進入茶會後台嗎？', btn: '確定進入' },
-      { title: '第二次確認', desc: '真的確定要查看所有留言嗎？', btn: '真的確定' },
-      { title: '第三次確認', desc: '最後一次確認，準備好了嗎？', btn: '確認前往' }
+    const confirmMessages = [
+      { title: '第 1 次確認', desc: '確定要進入茶會後台嗎？', btn: '確定進入' },
+      { title: '第 2 次確認', desc: '真的確定要查看所有留言嗎？', btn: '真的確定' },
+      { title: '第 3 次確認', desc: '再確認一次，你沒有按錯吧？', btn: '沒有按錯' },
+      { title: '第 4 次確認', desc: '手滑誤觸的機率還存在，確定嗎？', btn: '非常確定' },
+      { title: '第 5 次確認', desc: '已經一半了，還來得及回頭喔！', btn: '繼續前進' },
+      { title: '第 6 次確認', desc: '後台資料很珍貴，確定要看嗎？', btn: '我要看' },
+      { title: '第 7 次確認', desc: '幸運數字 7，再確認一下吧！', btn: '確認無誤' },
+      { title: '第 8 次確認', desc: '就快結束確認了，撐住！', btn: '我撐得住' },
+      { title: '第 9 次確認', desc: '倒數第二次確認，深呼吸！', btn: '深呼吸確認' },
+      { title: '第 10 次最終確認', desc: '最後一次確認，準備迎接圓形按鈕挑戰了嗎？', btn: '最終確認' }
     ];
-    const current = steps[step - 1];
+    const current = confirmMessages[step - 1];
 
     confirmCard.innerHTML = `
       <h2>${current.title}</h2>
@@ -314,7 +322,7 @@
     `;
 
     document.getElementById('nextConfirmBtn').onclick = () => {
-      if (step < 3) {
+      if (step < TOTAL_CONFIRMS) {
         renderConfirmStep(step + 1);
       } else {
         startFullScreenRoundChallenge();
@@ -322,7 +330,7 @@
     };
   }
 
-  // 滿版無提示五色挑戰：
+  // 滿版無提示五色挑戰（維持不變）：
   // 起點設在畫面下方空白處（不重疊中央紫色區域）
   // 1. 拖到最右邊黃色區域
   // 2. 拖到最左邊紅色區域
@@ -339,7 +347,6 @@
     fullArena.classList.remove('hidden');
     jokeMsg.textContent = '';
 
-    // 0: 等黃色 -> 1: 等紅色 -> 2: 等藍色 -> 3: 等綠色 -> 4: 等紫色定格 5 秒
     let progress = 0;
     let isDragging = false;
     let offsetX = 0;
@@ -362,7 +369,6 @@
     function placeAtStartPosition() {
       const rect = fullArena.getBoundingClientRect();
       currentX = rect.width / 2;
-      // 放在畫面下方 72% 處，避開中央紫色區塊與底部藍色區域
       currentY = Math.min(rect.height * 0.72, rect.height * 0.82 - roundBtn.offsetHeight / 2);
       roundBtn.style.left = `${currentX}px`;
       roundBtn.style.top = `${currentY}px`;
@@ -637,7 +643,7 @@
 
   refreshBtn.addEventListener('click', loadResponses);
 
-  // 從原本三次確認的第 1 次開始
+  // 從第 1 次確認開始（共 10 次）
   renderConfirmStep(1);
 </script>
 
