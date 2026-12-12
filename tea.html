@@ -503,11 +503,11 @@
       transform: scale(0.98);
     }
 
-    /* 第一個模擬終端機視窗 */
+    /* 模擬終端機視窗（中文版＋連錯3次當機1分鐘） */
     .term-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(10, 14, 12, 0.78);
+      background-color: rgba(10, 14, 12, 0.82);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -521,8 +521,8 @@
       border: 1.5px solid #2ea043;
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      font-family: "PingFang TC", "Microsoft JhengHei", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     .term-topbar {
       background-color: #161b22;
@@ -548,9 +548,22 @@
       font-size: 14px;
       line-height: 1.65;
     }
-    .term-preset-line {
+    .term-header-block {
       white-space: pre-line;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+    }
+    .term-status-line {
+      min-height: 22px;
+      color: #ffa657;
+      font-weight: bold;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .term-status-line.error {
+      color: #ff7b72;
+    }
+    .term-status-line.success {
+      color: #3fb950;
     }
     .term-prompt-row {
       display: flex;
@@ -576,14 +589,8 @@
       font-family: inherit;
       outline: none;
     }
-    .term-msg {
-      min-height: 20px;
-      font-size: 13px;
-      color: #ff7b72;
-      margin-bottom: 12px;
-    }
-    .term-msg.success {
-      color: #3fb950;
+    .term-input:disabled {
+      color: #8b949e;
     }
     .term-exec-btn {
       width: 100%;
@@ -597,111 +604,13 @@
       font-family: inherit;
       cursor: pointer;
     }
-    .term-exec-btn:hover {
+    .term-exec-btn:hover:not(:disabled) {
       background-color: #2ea043;
     }
-
-    /* 第二個 CMD 造型終端機視窗 */
-    .cmd-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.82);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 10001;
-    }
-    .cmd-window {
-      width: 100%;
-      max-width: 430px;
-      background-color: #000000;
-      border: 1.5px solid #cccccc;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7);
-      font-family: Consolas, "Courier New", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-    }
-    .cmd-titlebar {
-      background-color: #1f1f1f;
-      color: #f0f0f0;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #444444;
-      font-size: 12px;
-    }
-    .cmd-win-btns {
-      display: flex;
-      gap: 10px;
-      color: #cccccc;
-      user-select: none;
-    }
-    .cmd-screen {
-      padding: 14px;
-      color: #f2f2f2;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .cmd-preset-block {
-      white-space: pre-line;
-      margin-bottom: 8px;
-    }
-    .cmd-history-line {
-      color: #a3e635;
-      margin-bottom: 6px;
-      word-break: break-word;
-    }
-    .cmd-input-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      margin-bottom: 10px;
-    }
-    .cmd-gt {
-      color: #f2f2f2;
-      font-weight: bold;
-      user-select: none;
-    }
-    .cmd-line-input {
-      flex: 1;
-      background: #0c0c0c;
-      border: 1px solid #555555;
-      border-radius: 4px;
-      color: #ffffff;
-      font-size: 15px;
-      font-family: inherit;
-      padding: 8px 10px;
-      outline: none;
-    }
-    .cmd-line-input:focus {
-      border-color: #ffffff;
-    }
-    .cmd-status {
-      min-height: 20px;
-      font-size: 13px;
-      color: #f87171;
-      margin-bottom: 10px;
-    }
-    .cmd-status.ok {
-      color: #4ade80;
-    }
-    .cmd-enter-btn {
-      width: 100%;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #888888;
-      background-color: #262626;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: bold;
-      font-family: inherit;
-      cursor: pointer;
-    }
-    .cmd-enter-btn:hover {
-      background-color: #383838;
+    .term-exec-btn:disabled {
+      background-color: #21262d;
+      color: #8b949e;
+      cursor: not-allowed;
     }
 
     .hidden {
@@ -865,56 +774,29 @@
   </div>
 </div>
 
-<!-- 第一個模擬終端機視窗 -->
+<!-- 模擬終端機視窗（中文版） -->
 <div class="term-backdrop hidden" id="terminalBackdrop">
   <div class="term-window" role="dialog" aria-modal="true" aria-labelledby="termTopTitle">
     <div class="term-topbar">
       <span class="term-dot" style="background:#ff5f56;"></span>
       <span class="term-dot" style="background:#ffbd2e;"></span>
       <span class="term-dot" style="background:#27c93f;"></span>
-      <span class="term-topbar-title" id="termTopTitle">wahu-shell — bash</span>
+      <span class="term-topbar-title" id="termTopTitle">中文終端機 — Bash</span>
     </div>
     <div class="term-body">
-      <div class="term-preset-line">Admin@TEA~
-~請在下面輸入並承認我在偷看
-～請請在下方輸入：我在偷看</div>
+      <div class="term-header-block">Admin@TEA~
+>Bash
+~請在下面輸入：我真的在偷看
+～輸入完之後按enter 然後再寫/Bash-Login</div>
+
+      <div class="term-status-line" id="termStatusLine"></div>
 
       <div class="term-prompt-row">
         <span class="term-prompt-sign">&gt;</span>
-        <input type="text" class="term-input" id="terminalInput" placeholder="我在偷看" autocomplete="off" spellcheck="false">
+        <input type="text" class="term-input" id="terminalInput" placeholder="我真的在偷看" autocomplete="off" spellcheck="false">
       </div>
 
-      <div class="term-msg" id="terminalMsg"></div>
-      <button type="button" class="term-exec-btn" id="terminalExecBtn">執行並前往下一步</button>
-    </div>
-  </div>
-</div>
-
-<!-- 第二個 CMD 造型終端機視窗 -->
-<div class="cmd-backdrop hidden" id="cmdBackdrop">
-  <div class="cmd-window" role="dialog" aria-modal="true" aria-labelledby="cmdTitleText">
-    <div class="cmd-titlebar">
-      <span id="cmdTitleText">命令提示字元 - cmd.exe</span>
-      <div class="cmd-win-btns" aria-hidden="true">
-        <span>─</span>
-        <span>□</span>
-        <span>✕</span>
-      </div>
-    </div>
-    <div class="cmd-screen">
-      <div class="cmd-preset-block">admin@TEA~
-~請在下方輸入：我承認我正在偷看
-～輸入完 請按enter 並在下一行輸入：/Login</div>
-
-      <div id="cmdHistory"></div>
-
-      <div class="cmd-input-line">
-        <span class="cmd-gt">&gt;</span>
-        <input type="text" class="cmd-line-input" id="cmdLineInput" placeholder="我承認我正在偷看" autocomplete="off" spellcheck="false">
-      </div>
-
-      <div class="cmd-status" id="cmdStatus"></div>
-      <button type="button" class="cmd-enter-btn" id="cmdEnterBtn">按 Enter 送出這一行</button>
+      <button type="button" class="term-exec-btn" id="terminalExecBtn">送出指令 (Enter)</button>
     </div>
   </div>
 </div>
@@ -956,103 +838,115 @@
 
   const terminalBackdrop = document.getElementById('terminalBackdrop');
   const terminalInput = document.getElementById('terminalInput');
-  const terminalMsg = document.getElementById('terminalMsg');
+  const termStatusLine = document.getElementById('termStatusLine');
   const terminalExecBtn = document.getElementById('terminalExecBtn');
 
-  const cmdBackdrop = document.getElementById('cmdBackdrop');
-  const cmdHistory = document.getElementById('cmdHistory');
-  const cmdLineInput = document.getElementById('cmdLineInput');
-  const cmdStatus = document.getElementById('cmdStatus');
-  const cmdEnterBtn = document.getElementById('cmdEnterBtn');
-
   let isUnlocking = false;
-  let cmdStep = 1; // 1: 輸入「我承認我正在偷看」按 enter，2: 在下一行輸入「/Login」按 enter
 
-  function openCmdTerminalModal() {
-    cmdStep = 1;
-    cmdHistory.innerHTML = '';
-    cmdLineInput.value = '';
-    cmdLineInput.placeholder = '我承認我正在偷看';
-    cmdStatus.className = 'cmd-status';
-    cmdStatus.textContent = '';
-    cmdBackdrop.classList.remove('hidden');
-    setTimeout(() => cmdLineInput.focus(), 60);
-  }
+  // 模擬終端機狀態：
+  // step 0: 輸入「我真的在偷看」按 Enter
+  // step 1: 輸入「/Bash-Login」按 Enter -> 跳轉 /wahu
+  // 連續寫錯 3 次 -> 顯示 >（你輸入的文字）-造成Bash故障 請在1分鐘後再試，鎖定 60 秒
+  let termStep = 0;
+  let wrongStreak = 0;
+  let lockUntil = 0;
+  let lockCountdownInterval = null;
 
-  function processCmdEnter() {
-    if (isUnlocking) return;
-    const raw = cmdLineInput.value.trim();
-
-    if (cmdStep === 1) {
-      if (raw !== '我承認我正在偷看') {
-        cmdStatus.className = 'cmd-status';
-        cmdStatus.textContent = '請輸入「我承認我正在偷看」後再按 Enter！😂';
-        return;
-      }
-
-      cmdHistory.innerHTML = `<div class="cmd-history-line">&gt; ${raw}</div>`;
-      cmdStep = 2;
-      cmdLineInput.value = '';
-      cmdLineInput.placeholder = '/Login';
-      cmdStatus.className = 'cmd-status ok';
-      cmdStatus.textContent = '已承認！請在下一行輸入 /Login 並按 Enter：';
-      setTimeout(() => cmdLineInput.focus(), 40);
-      return;
-    }
-
-    if (cmdStep === 2) {
-      if (raw !== '/Login') {
-        cmdStatus.className = 'cmd-status';
-        cmdStatus.textContent = '下一行請輸入「/Login」並按 Enter 喔！🤣';
-        return;
-      }
-
-      isUnlocking = true;
-      cmdEnterBtn.disabled = true;
-      cmdHistory.innerHTML += `<div class="cmd-history-line">&gt; ${raw}</div>`;
-      cmdStatus.className = 'cmd-status ok';
-      cmdStatus.textContent = '登入指令確認！正在前往 /wahu ... 🚀🎉';
-      setTimeout(() => {
-        window.location.href = '/wahu';
-      }, 220);
+  function clearLockInterval() {
+    if (lockCountdownInterval !== null) {
+      clearInterval(lockCountdownInterval);
+      lockCountdownInterval = null;
     }
   }
 
-  cmdEnterBtn.addEventListener('click', processCmdEnter);
-  cmdLineInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      processCmdEnter();
-    }
-  });
+  function setTerminalLocked(lastTypedText) {
+    clearLockInterval();
+    lockUntil = Date.now() + 60000;
+    terminalInput.disabled = true;
+    terminalExecBtn.disabled = true;
 
-  // 第一個模擬終端機：輸入「我在偷看」後進第二個 CMD 終端機
+    const updateLockMsg = () => {
+      const remainSec = Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000));
+      if (remainSec > 0) {
+        termStatusLine.className = 'term-status-line error';
+        termStatusLine.textContent = `>${lastTypedText}-造成Bash故障 請在1分鐘後再試（剩餘 ${remainSec} 秒）`;
+      } else {
+        clearLockInterval();
+        wrongStreak = 0;
+        lockUntil = 0;
+        terminalInput.disabled = false;
+        terminalExecBtn.disabled = false;
+        termStatusLine.className = 'term-status-line';
+        termStatusLine.textContent = 'Bash 已自動恢復！請重新再寫一次';
+        setTimeout(() => terminalInput.focus(), 50);
+      }
+    };
+
+    updateLockMsg();
+    lockCountdownInterval = setInterval(updateLockMsg, 500);
+  }
+
   function openTerminalModal() {
+    clearLockInterval();
+    termStep = 0;
+    wrongStreak = 0;
+    lockUntil = 0;
     terminalInput.value = '';
-    terminalMsg.className = 'term-msg';
-    terminalMsg.textContent = '';
+    terminalInput.placeholder = '我真的在偷看';
+    terminalInput.disabled = false;
+    terminalExecBtn.disabled = false;
+    termStatusLine.className = 'term-status-line';
+    termStatusLine.textContent = '';
     terminalBackdrop.classList.remove('hidden');
     setTimeout(() => terminalInput.focus(), 60);
   }
 
-  function submitTerminalCommand() {
+  function handleTerminalEnter() {
     if (isUnlocking) return;
-    const val = terminalInput.value.trim();
-    if (val !== '我在偷看') {
-      terminalMsg.className = 'term-msg';
-      terminalMsg.textContent = 'bash: 請乖乖輸入「我在偷看」才肯承認喔！😂';
+    if (Date.now() < lockUntil) return;
+
+    const rawText = terminalInput.value;
+    const expectedText = termStep === 0 ? '我真的在偷看' : '/Bash-Login';
+
+    if (rawText === expectedText) {
+      wrongStreak = 0;
+      terminalInput.value = '';
+
+      if (termStep === 0) {
+        termStep = 1;
+        terminalInput.placeholder = '/Bash-Login';
+        termStatusLine.className = 'term-status-line success';
+        termStatusLine.textContent = `>${rawText}-正確！現在請寫 /Bash-Login 並按 Enter`;
+      } else {
+        isUnlocking = true;
+        terminalInput.disabled = true;
+        terminalExecBtn.disabled = true;
+        termStatusLine.className = 'term-status-line success';
+        termStatusLine.textContent = `>${rawText}-登入成功！正在前往 /wahu... 🚀🎉`;
+        setTimeout(() => {
+          window.location.href = '/wahu';
+        }, 220);
+      }
       return;
     }
 
-    terminalBackdrop.classList.add('hidden');
-    openCmdTerminalModal();
+    // 寫錯的情況
+    wrongStreak++;
+    terminalInput.value = '';
+
+    if (wrongStreak >= 3) {
+      setTerminalLocked(rawText);
+    } else {
+      termStatusLine.className = 'term-status-line error';
+      termStatusLine.textContent = `>${rawText}-寫錯（已連錯 ${wrongStreak}/3 次，請重新再寫一次）`;
+    }
   }
 
-  terminalExecBtn.addEventListener('click', submitTerminalCommand);
+  terminalExecBtn.addEventListener('click', handleTerminalEnter);
   terminalInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      submitTerminalCommand();
+      handleTerminalEnter();
     }
   });
 
