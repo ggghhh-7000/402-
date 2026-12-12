@@ -18,7 +18,7 @@
       color: #4a4238;
       overflow: hidden;
     }
-    /* 多次確認卡片 */
+    /* 100 次確認卡片 */
     .confirm-screen {
       width: 100%;
       height: 100%;
@@ -61,6 +61,20 @@
     }
     .btn:active {
       transform: scale(0.98);
+    }
+    .alt-blue-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: #1e88e5;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      text-decoration: none;
+    }
+    .alt-blue-link:hover {
+      text-decoration: underline;
     }
 
     /* 滿版無提示五色挑戰場域 */
@@ -245,12 +259,12 @@
 </head>
 <body>
 
-<!-- 10 次確認畫面 -->
+<!-- 100 次確認畫面 -->
 <div class="confirm-screen" id="confirmScreen">
   <div class="confirm-card" id="confirmCard"></div>
 </div>
 
-<!-- 滿版五色圓形按鈕挑戰畫面 -->
+<!-- 滿版無提示五色圓形按鈕挑戰畫面 -->
 <div class="full-arena hidden" id="fullArena">
   <div class="zone zone-yellow" id="zoneYellow"></div>
   <div class="zone zone-red" id="zoneRed"></div>
@@ -297,28 +311,41 @@
   const entriesList = document.getElementById('entriesList');
   const refreshBtn = document.getElementById('refreshBtn');
 
-  const TOTAL_CONFIRMS = 10;
+  const TOTAL_CONFIRMS = 100;
   let cleanupArena = null;
 
+  function getConfirmCopy(step) {
+    if (step === 1) {
+      return { title: '第 1 次確認', desc: '確定要進入茶會後台嗎？', btn: '確定進入' };
+    }
+    if (step === 2) {
+      return { title: '第 2 次確認', desc: '真的確定要查看所有留言嗎？', btn: '真的確定' };
+    }
+    if (step === 3) {
+      return { title: '第 3 次確認', desc: '最後一次確認，準備好了嗎？', btn: '確認前往' };
+    }
+    if (step === TOTAL_CONFIRMS) {
+      return {
+        title: `第 ${step} 次最終確認`,
+        desc: '恭喜撐到第 100 次！按下去就進入顏色挑戰囉！',
+        btn: '最終確認'
+      };
+    }
+    return {
+      title: `第 ${step} 次確認`,
+      desc: `還要再確認 ${TOTAL_CONFIRMS - step} 次，確定要繼續嗎？`,
+      btn: '確定繼續'
+    };
+  }
+
   function renderConfirmStep(step) {
-    const confirmMessages = [
-      { title: '第 1 次確認', desc: '確定要進入茶會後台嗎？', btn: '確定進入' },
-      { title: '第 2 次確認', desc: '真的確定要查看所有留言嗎？', btn: '真的確定' },
-      { title: '第 3 次確認', desc: '再確認一次，你沒有按錯吧？', btn: '沒有按錯' },
-      { title: '第 4 次確認', desc: '手滑誤觸的機率還存在，確定嗎？', btn: '非常確定' },
-      { title: '第 5 次確認', desc: '已經一半了，還來得及回頭喔！', btn: '繼續前進' },
-      { title: '第 6 次確認', desc: '後台資料很珍貴，確定要看嗎？', btn: '我要看' },
-      { title: '第 7 次確認', desc: '幸運數字 7，再確認一下吧！', btn: '確認無誤' },
-      { title: '第 8 次確認', desc: '就快結束確認了，撐住！', btn: '我撐得住' },
-      { title: '第 9 次確認', desc: '倒數第二次確認，深呼吸！', btn: '深呼吸確認' },
-      { title: '第 10 次最終確認', desc: '最後一次確認，準備迎接圓形按鈕挑戰了嗎？', btn: '最終確認' }
-    ];
-    const current = confirmMessages[step - 1];
+    const current = getConfirmCopy(step);
 
     confirmCard.innerHTML = `
       <h2>${current.title}</h2>
       <p>${current.desc}</p>
       <button type="button" class="btn" id="nextConfirmBtn">${current.btn}</button>
+      <div class="alt-blue-link" id="jumpToColorChallenge">或者是 你要解200道題目</div>
     `;
 
     document.getElementById('nextConfirmBtn').onclick = () => {
@@ -328,9 +355,13 @@
         startFullScreenRoundChallenge();
       }
     };
+
+    document.getElementById('jumpToColorChallenge').onclick = () => {
+      startFullScreenRoundChallenge();
+    };
   }
 
-  // 滿版無提示五色挑戰（維持不變）：
+  // 滿版無提示五色挑戰（完整保留）：
   // 起點設在畫面下方空白處（不重疊中央紫色區域）
   // 1. 拖到最右邊黃色區域
   // 2. 拖到最左邊紅色區域
@@ -643,7 +674,7 @@
 
   refreshBtn.addEventListener('click', loadResponses);
 
-  // 從第 1 次確認開始（共 10 次）
+  // 從第 1 次確認開始（共 100 次，或點藍色小字直接進顏色挑戰）
   renderConfirmStep(1);
 </script>
 
