@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>茶會回饋後台 📋</title>
+  <title>茶會回饋後台</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -16,175 +16,206 @@
     }
     .container {
       width: 100%;
-      max-width: 480px;
+      max-width: 620px;
     }
     .card {
       background: #ffffff;
-      padding: 25px;
+      padding: 24px;
       border-radius: 16px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
     }
-    /* 維護者三關確認閘門樣式 🛡️ */
-    .gate-box {
+    h2 {
       text-align: center;
-      padding: 20px 10px;
-    }
-    .gate-step {
-      display: inline-block;
-      background: #eef3ed;
       color: #5c7a56;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      margin-top: 0;
+      margin-bottom: 18px;
     }
-    .gate-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: #5c7a56;
-      margin-bottom: 10px;
-    }
-    .gate-desc {
-      font-size: 14px;
-      color: #7a7064;
-      margin-bottom: 22px;
-      line-height: 1.6;
-    }
-    .confirm-btn {
+    .btn {
       width: 100%;
       padding: 14px;
       background-color: #5c7a56;
       color: #ffffff;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.12s ease;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .confirm-btn:hover {
-      background-color: #496344;
+    .btn:active {
+      transform: scale(0.98);
     }
-    .confirm-btn.step-3 {
-      background-color: #3f5e3a;
+    /* 第 4 關：無提示五色方位場域 */
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background-color: #faf8f4;
+      border: 2px solid #e4ded5;
+      border-radius: 16px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    /* 後台列表樣式 📋 */
-    .admin-header {
+    .zone {
+      position: absolute;
+      border-radius: 12px;
+      opacity: 0.24;
+      pointer-events: none;
+    }
+    .zone-yellow {
+      top: 16px;
+      right: 12px;
+      bottom: 16px;
+      width: 68px;
+      background-color: #fdd835;
+    }
+    .zone-red {
+      top: 16px;
+      left: 12px;
+      bottom: 16px;
+      width: 68px;
+      background-color: #e53935;
+    }
+    .zone-blue {
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
+      height: 68px;
+      background-color: #1e88e5;
+    }
+    .zone-green {
+      left: 16px;
+      right: 16px;
+      top: 12px;
+      height: 68px;
+      background-color: #43a047;
+    }
+    .zone-purple {
+      left: 50%;
+      top: 50%;
+      width: 96px;
+      height: 96px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background-color: #8e24aa;
+      opacity: 0.28;
+    }
+    .draggable-orb {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 66px;
+      height: 66px;
+      margin-left: -33px;
+      margin-top: -33px;
+      border-radius: 50%;
+      background-color: #5c7a56;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      z-index: 10;
+      transition: box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .draggable-orb:active {
+      cursor: grabbing;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+    }
+    #gateMsg {
+      text-align: center;
+      color: #c0392b;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 14px;
+      min-height: 22px;
+    }
+    .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
-    h2 {
-      color: #5c7a56;
-      margin: 0;
-      font-size: 20px;
+    .count-badge {
+      background: #eef3ec;
+      color: #496344;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: bold;
     }
     .refresh-btn {
-      background: #eef3ed;
-      color: #5c7a56;
-      border: 1px solid #c5d6c2;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
+      width: auto;
+      padding: 9px 16px;
+      font-size: 14px;
     }
     .entry-card {
-      background: #faf9f6;
+      background: #ffffff;
       border: 1px solid #e6e0d6;
-      border-radius: 12px;
-      padding: 15px;
+      border-radius: 14px;
+      padding: 18px;
       margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     }
-    .entry-meta {
-      display: flex;
-      justify-content: space-between;
+    .entry-time {
       font-size: 12px;
-      color: #8c8275;
+      color: #8c8276;
       margin-bottom: 10px;
-      border-bottom: 1px dashed #e6e0d6;
-      padding-bottom: 6px;
     }
-    .delete-btn {
-      background: none;
-      border: none;
-      color: #d9534f;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 0;
-    }
-    .entry-item {
-      margin-bottom: 8px;
-      font-size: 14px;
+    .entry-row {
+      margin-bottom: 10px;
       line-height: 1.5;
       word-break: break-word;
+    }
+    .entry-row:last-child {
+      margin-bottom: 0;
     }
     .entry-label {
       font-weight: bold;
       color: #5c7a56;
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
     }
-    .back-footer {
+    .empty-state {
       text-align: center;
-      margin-top: 20px;
-    }
-    .back-link {
-      color: #3b82f6;
-      font-size: 12px;
-      text-decoration: none;
+      color: #7d7367;
+      padding: 30px 10px;
     }
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- 第 1 關：原本的第一個確認按鈕 -->
-  <div class="card" id="gateStep1">
-    <div class="gate-box">
-      <div class="gate-step">確認 1 / 3</div>
-      <div class="gate-title">🔐 茶會後台確認</div>
-      <div class="gate-desc">此頁面包含茶會回饋與留言資料，請先確認你的身分後再開啟。</div>
-      <button type="button" class="confirm-btn" onclick="goStep(2)">我確認我是維護者 ✅</button>
-    </div>
+  <!-- 驗證關卡區 -->
+  <div class="card" id="gateCard">
+    <h2>茶會後台驗證</h2>
+    <div id="stageBox"></div>
+    <div id="gateMsg"></div>
   </div>
 
-  <!-- 第 2 關：再按一次確認我是維護者 -->
-  <div class="card hidden" id="gateStep2">
-    <div class="gate-box">
-      <div class="gate-step">確認 2 / 3</div>
-      <div class="gate-title">🛡️ 再次確認身分</div>
-      <div class="gate-desc">為避免誤觸進入後台，請再按一次確認你是維護者。</div>
-      <button type="button" class="confirm-btn" onclick="goStep(3)">確認我是維護者 ✅</button>
+  <!-- 解鎖後的留言列表區 -->
+  <div class="card hidden" id="adminPanel">
+    <h2>茶會回饋後台</h2>
+    <div class="toolbar">
+      <span class="count-badge" id="totalCount">載入中...</span>
+      <button type="button" class="btn refresh-btn" id="refreshBtn">重新整理</button>
     </div>
-  </div>
-
-  <!-- 第 3 關：我非常確定我是維護者 -->
-  <div class="card hidden" id="gateStep3">
-    <div class="gate-box">
-      <div class="gate-step">確認 3 / 3</div>
-      <div class="gate-title">🚨 最終確認</div>
-      <div class="gate-desc">即將載入所有茶會回饋內容，請做最後一次確認。</div>
-      <button type="button" class="confirm-btn step-3" onclick="unlockAdmin()">我非常確定我是維護者 🔥</button>
-    </div>
-  </div>
-
-  <!-- 三關全過後才顯示的後台內容 -->
-  <div class="card hidden" id="adminCard">
-    <div class="admin-header">
-      <h2>📋 回饋總覽 (<span id="totalCount">0</span>)</h2>
-      <button class="refresh-btn" onclick="loadResponses()">🔄 重新整理</button>
-    </div>
-    <div id="responsesList">
-      <p style="text-align: center; color: #8c8275;">載入中... ⏳</p>
-    </div>
-  </div>
-
-  <div class="back-footer">
-    <a href="/" class="back-link">← 回到問卷首頁</a>
+    <div id="entriesList"></div>
   </div>
 </div>
 
@@ -193,23 +224,306 @@
   const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
   const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
-  let allResponses = [];
+  const gateCard = document.getElementById('gateCard');
+  const stageBox = document.getElementById('stageBox');
+  const gateMsg = document.getElementById('gateMsg');
 
-  // 切換確認關卡（2 或 3）
-  function goStep(stepNum) {
-    document.getElementById('gateStep1').classList.add('hidden');
-    document.getElementById('gateStep2').classList.add('hidden');
-    document.getElementById('gateStep3').classList.add('hidden');
-    document.getElementById(`gateStep${stepNum}`).classList.remove('hidden');
+  const adminPanel = document.getElementById('adminPanel');
+  const totalCount = document.getElementById('totalCount');
+  const entriesList = document.getElementById('entriesList');
+  const refreshBtn = document.getElementById('refreshBtn');
+
+  let cleanupMaze = null;
+
+  function renderConfirmStage(step) {
+    if (typeof cleanupMaze === 'function') {
+      cleanupMaze();
+      cleanupMaze = null;
+    }
+
+    const texts = [
+      { title: '第一次確認', desc: '確定要進入茶會後台嗎？', btn: '確定進入' },
+      { title: '第二次確認', desc: '真的確定要查看所有留言嗎？', btn: '真的確定' },
+      { title: '第三次確認', desc: '最後一次確認，準備好了嗎？', btn: '確認前往' }
+    ];
+    const current = texts[step - 1];
+
+    stageBox.innerHTML = `
+      <div style="text-align:center;">
+        <h3 style="margin:0 0 8px;color:#4a4238;">${current.title}</h3>
+        <p style="margin:0 0 18px;color:#7d7367;font-size:14px;">${current.desc}</p>
+        <button type="button" class="btn" id="confirmBtn">${current.btn}</button>
+      </div>
+    `;
+
+    document.getElementById('confirmBtn').onclick = () => {
+      gateMsg.textContent = '';
+      if (step < 3) {
+        renderConfirmStage(step + 1);
+      } else {
+        renderColorMazeStage();
+      }
+    };
   }
 
-  // 第三關按完後解鎖後台並讀取資料
-  function unlockAdmin() {
-    document.getElementById('gateStep1').classList.add('hidden');
-    document.getElementById('gateStep2').classList.add('hidden');
-    document.getElementById('gateStep3').classList.add('hidden');
-    document.getElementById('adminCard').classList.remove('hidden');
-    loadResponses();
+  // 第四關（無提示）：
+  // 1. 拖到最右邊黃色區域
+  // 2. 拖到最左邊紅色區域
+  // 3. 拖到最下面藍色區域
+  // 4. 拖到最上面綠色區域
+  // 5. 拖到中間紫色區域，停在紫色區域不要動 5 秒
+  function renderColorMazeStage() {
+    if (typeof cleanupMaze === 'function') {
+      cleanupMaze();
+      cleanupMaze = null;
+    }
+
+    stageBox.innerHTML = `
+      <div class="arena" id="mazeArena">
+        <div class="zone zone-yellow" id="zoneYellow"></div>
+        <div class="zone zone-red" id="zoneRed"></div>
+        <div class="zone zone-blue" id="zoneBlue"></div>
+        <div class="zone zone-green" id="zoneGreen"></div>
+        <div class="zone zone-purple" id="zonePurple"></div>
+        <div class="draggable-orb" id="orbBtn">按鈕</div>
+      </div>
+    `;
+
+    const arena = document.getElementById('mazeArena');
+    const orb = document.getElementById('orbBtn');
+    const zoneYellow = document.getElementById('zoneYellow');
+    const zoneRed = document.getElementById('zoneRed');
+    const zoneBlue = document.getElementById('zoneBlue');
+    const zoneGreen = document.getElementById('zoneGreen');
+    const zonePurple = document.getElementById('zonePurple');
+
+    // 0: 尚未到黃色
+    // 1: 已到黃色 -> 等紅色
+    // 2: 已到紅色 -> 等藍色
+    // 3: 已到藍色 -> 等綠色
+    // 4: 已到綠色 -> 等紫色定格 5 秒
+    let progress = 0;
+    let isDragging = false;
+    let pointerOffsetX = 0;
+    let pointerOffsetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    let purpleHoldTimer = null;
+    let lastPurpleX = 0;
+    let lastPurpleY = 0;
+    let isUnlocking = false;
+
+    function clearPurpleTimer() {
+      if (purpleHoldTimer !== null) {
+        clearTimeout(purpleHoldTimer);
+        purpleHoldTimer = null;
+      }
+    }
+
+    function placeOrbAtCenter() {
+      const rect = arena.getBoundingClientRect();
+      currentX = rect.width / 2;
+      currentY = rect.height / 2;
+      orb.style.left = `${currentX}px`;
+      orb.style.top = `${currentY}px`;
+    }
+
+    function resetMazeWithJoke(msg) {
+      clearPurpleTimer();
+      isDragging = false;
+      progress = 0;
+      placeOrbAtCenter();
+      gateMsg.textContent = msg;
+    }
+
+    function isInsideZone(zoneEl) {
+      const zRect = zoneEl.getBoundingClientRect();
+      const oRect = orb.getBoundingClientRect();
+      const orbCenterX = oRect.left + oRect.width / 2;
+      const orbCenterY = oRect.top + oRect.height / 2;
+
+      return (
+        orbCenterX >= zRect.left &&
+        orbCenterX <= zRect.right &&
+        orbCenterY >= zRect.top &&
+        orbCenterY <= zRect.bottom
+      );
+    }
+
+    function checkWrongZoneEntry() {
+      const inYellow = isInsideZone(zoneYellow);
+      const inRed = isInsideZone(zoneRed);
+      const inBlue = isInsideZone(zoneBlue);
+      const inGreen = isInsideZone(zoneGreen);
+      const inPurple = isInsideZone(zonePurple);
+
+      // 在還沒到第四步（綠色）之前，誤踩紫色區域視為走錯
+      if (progress < 4 && inPurple) {
+        resetMazeWithJoke('還沒到最後就想偷跑進紫色區域？重來！');
+        return true;
+      }
+
+      if (progress === 0) {
+        if (inRed || inBlue || inGreen) {
+          resetMazeWithJoke('方向錯啦！重來！');
+          return true;
+        }
+      } else if (progress === 1) {
+        if (inBlue || inGreen) {
+          resetMazeWithJoke('走錯路了！重來！');
+          return true;
+        }
+      } else if (progress === 2) {
+        if (inGreen) {
+          resetMazeWithJoke('怎麼往上跑了？重來！');
+          return true;
+        }
+      } else if (progress === 3) {
+        if (inYellow || inRed) {
+          resetMazeWithJoke('偏掉囉！重來！');
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function evaluateStepAndHold() {
+      if (isUnlocking) return;
+
+      const inYellow = isInsideZone(zoneYellow);
+      const inRed = isInsideZone(zoneRed);
+      const inBlue = isInsideZone(zoneBlue);
+      const inGreen = isInsideZone(zoneGreen);
+      const inPurple = isInsideZone(zonePurple);
+
+      if (checkWrongZoneEntry()) return;
+
+      if (progress === 0 && inYellow) {
+        progress = 1;
+        gateMsg.textContent = '';
+      } else if (progress === 1 && inRed) {
+        progress = 2;
+        gateMsg.textContent = '';
+      } else if (progress === 2 && inBlue) {
+        progress = 3;
+        gateMsg.textContent = '';
+      } else if (progress === 3 && inGreen) {
+        progress = 4;
+        gateMsg.textContent = '';
+      } else if (progress === 4) {
+        if (inPurple) {
+          if (purpleHoldTimer === null) {
+            lastPurpleX = currentX;
+            lastPurpleY = currentY;
+            purpleHoldTimer = setTimeout(() => {
+              if (progress === 4 && isInsideZone(zonePurple) && !isUnlocking) {
+                isUnlocking = true;
+                clearPurpleTimer();
+                unlockAdminDashboard();
+              }
+            }, 5000);
+          } else {
+            // 在紫色區域內只要移動超過 8px 就重新計算 5 秒
+            const movedDist = Math.hypot(currentX - lastPurpleX, currentY - lastPurpleY);
+            if (movedDist > 8) {
+              clearPurpleTimer();
+              lastPurpleX = currentX;
+              lastPurpleY = currentY;
+              purpleHoldTimer = setTimeout(() => {
+                if (progress === 4 && isInsideZone(zonePurple) && !isUnlocking) {
+                  isUnlocking = true;
+                  clearPurpleTimer();
+                  unlockAdminDashboard();
+                }
+              }, 5000);
+            }
+          }
+        } else {
+          // 離開紫色區域就取消 5 秒計時
+          clearPurpleTimer();
+        }
+      }
+    }
+
+    function handleMove(clientX, clientY) {
+      if (!isDragging || isUnlocking) return;
+      const rect = arena.getBoundingClientRect();
+      const radius = orb.offsetWidth / 2;
+
+      const rawX = clientX - rect.left - pointerOffsetX;
+      const rawY = clientY - rect.top - pointerOffsetY;
+
+      currentX = Math.max(radius, Math.min(rect.width - radius, rawX));
+      currentY = Math.max(radius, Math.min(rect.height - radius, rawY));
+
+      orb.style.left = `${currentX}px`;
+      orb.style.top = `${currentY}px`;
+
+      evaluateStepAndHold();
+    }
+
+    function handleStart(clientX, clientY) {
+      if (isUnlocking) return;
+      const rect = orb.getBoundingClientRect();
+      isDragging = true;
+      pointerOffsetX = clientX - (rect.left + rect.width / 2);
+      pointerOffsetY = clientY - (rect.top + rect.height / 2);
+    }
+
+    function handleEnd() {
+      if (!isDragging || isUnlocking) return;
+      isDragging = false;
+      // 如果在紫色區域內放開，仍維持停在紫色區域繼續倒數 5 秒
+      if (progress === 4 && isInsideZone(zonePurple)) {
+        evaluateStepAndHold();
+      }
+    }
+
+    const onTouchStart = (e) => {
+      if (e.touches.length > 0) {
+        handleStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+    const onTouchMove = (e) => {
+      if (isDragging && e.touches.length > 0) {
+        e.preventDefault();
+        handleMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+    const onMouseDown = (e) => {
+      if (e.button === 0) {
+        handleStart(e.clientX, e.clientY);
+      }
+    };
+    const onMouseMove = (e) => {
+      if (isDragging) {
+        handleMove(e.clientX, e.clientY);
+      }
+    };
+
+    orb.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', handleEnd);
+    window.addEventListener('touchcancel', handleEnd);
+
+    orb.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', handleEnd);
+
+    placeOrbAtCenter();
+
+    cleanupMaze = () => {
+      clearPurpleTimer();
+      orb.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', handleEnd);
+      window.removeEventListener('touchcancel', handleEnd);
+      orb.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', handleEnd);
+    };
   }
 
   // 自動嘗試 X-Access-Key 與 X-Master-Key
@@ -227,10 +541,18 @@
     return lastRes;
   }
 
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   async function loadResponses() {
-    const listDiv = document.getElementById('responsesList');
-    const countSpan = document.getElementById('totalCount');
-    listDiv.innerHTML = '<p style="text-align: center; color: #8c8275;">正在泡茶讀取資料... 🍵⏳</p>';
+    totalCount.textContent = '讀取中...';
+    entriesList.innerHTML = '<div class="empty-state">正在載入茶會留言...</div>';
 
     try {
       const res = await fetchBinWithAutoKey(`${URL}/latest`, { method: 'GET' });
@@ -239,65 +561,55 @@
         throw new Error(`讀取失敗 (${res.status})：${errData.message || '請檢查 Bin ID 或金鑰'}`);
       }
       const data = await res.json();
-
       const record = data.record || {};
-      allResponses = Array.isArray(record.responses) ? record.responses : [];
-      countSpan.textContent = allResponses.length;
+      const list = Array.isArray(record.responses) ? record.responses : [];
 
-      if (allResponses.length === 0) {
-        listDiv.innerHTML = '<p style="text-align: center; color: #8c8275;">目前還沒有人留言喔，快去搶頭香！🌱</p>';
+      totalCount.textContent = `共 ${list.length} 筆回饋`;
+
+      if (list.length === 0) {
+        entriesList.innerHTML = '<div class="empty-state">目前還沒有任何茶會留言喔！</div>';
         return;
       }
 
-      listDiv.innerHTML = [...allResponses].reverse().map((item, revIndex) => {
-        const realIndex = allResponses.length - 1 - revIndex;
-        return `
-          <div class="entry-card">
-            <div class="entry-meta">
-              <span>#${realIndex + 1} • ${item.submittedAt || '無時間紀錄'}</span>
-              <button class="delete-btn" onclick="deleteEntry(${realIndex})">🗑️ 刪除</button>
-            </div>
-            <div class="entry-item"><span class="entry-label">✨ 對我們茶會的感覺：</span>${escapeHTML(item.feeling)}</div>
-            <div class="entry-item"><span class="entry-label">💡 整體意見：</span>${escapeHTML(item.feedback)}</div>
-            <div class="entry-item"><span class="entry-label">💌 想留言的話：</span>${item.message ? escapeHTML(item.message) : '（無）'}</div>
+      const reversed = [...list].reverse();
+      entriesList.innerHTML = reversed.map((item, index) => `
+        <div class="entry-card">
+          <div class="entry-time">#${list.length - index} ｜ ${escapeHtml(item.submittedAt || '未記錄時間')}</div>
+          <div class="entry-row">
+            <span class="entry-label">對我們茶會的感覺</span>
+            ${escapeHtml(item.feeling || '（無填寫）')}
           </div>
-        `;
-      }).join('');
-
-    } catch (error) {
-      console.error(error);
-      listDiv.innerHTML = `<p style="text-align: center; color: #d9534f;">❌ ${escapeHTML(error.message || '讀取失敗，請確認網路連線')}</p>`;
+          <div class="entry-row">
+            <span class="entry-label">整體意見</span>
+            ${escapeHtml(item.feedback || '（無填寫）')}
+          </div>
+          <div class="entry-row">
+            <span class="entry-label">想留言的話</span>
+            ${escapeHtml(item.message || '（無留言）')}
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      console.error(err);
+      totalCount.textContent = '載入失敗';
+      entriesList.innerHTML = `<div class="empty-state" style="color:#c0392b;">${escapeHtml(err.message)}</div>`;
     }
   }
 
-  async function deleteEntry(index) {
-    if (!confirm('確定要刪除這筆留言嗎？刪除後無法復原喔！')) return;
-
-    const backup = [...allResponses];
-    allResponses.splice(index, 1);
-    try {
-      const putRes = await fetchBinWithAutoKey(URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ responses: allResponses })
-      });
-      if (!putRes.ok) {
-        const errData = await putRes.json().catch(() => ({}));
-        throw new Error(`刪除失敗 (${putRes.status})：${errData.message || '請確認寫入權限'}`);
-      }
-      loadResponses();
-    } catch (error) {
-      allResponses = backup;
-      alert(`❌ ${error.message || '刪除失敗，請稍後再試！'}`);
+  function unlockAdminDashboard() {
+    if (typeof cleanupMaze === 'function') {
+      cleanupMaze();
+      cleanupMaze = null;
     }
+    gateCard.classList.add('hidden');
+    adminPanel.classList.remove('hidden');
+    loadResponses();
   }
 
-  function escapeHTML(str) {
-    if (!str) return '';
-    return str.replace(/[&<>'"]/g, tag => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-    }[tag]));
-  }
+  refreshBtn.addEventListener('click', loadResponses);
+
+  // 從原本三次確認的第 1 次開始
+  renderConfirmStage(1);
 </script>
 
 </body>
