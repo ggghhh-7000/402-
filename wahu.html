@@ -24,10 +24,20 @@
       border-radius: 16px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     }
-    /* 維護者確認閘門樣式 🛡️ */
+    /* 維護者三關確認閘門樣式 🛡️ */
     .gate-box {
       text-align: center;
       padding: 20px 10px;
+    }
+    .gate-step {
+      display: inline-block;
+      background: #eef3ed;
+      color: #5c7a56;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
     .gate-title {
       font-size: 18px;
@@ -55,6 +65,9 @@
     }
     .confirm-btn:hover {
       background-color: #496344;
+    }
+    .confirm-btn.step-3 {
+      background-color: #3f5e3a;
     }
     /* 後台列表樣式 📋 */
     .admin-header {
@@ -129,16 +142,37 @@
 <body>
 
 <div class="container">
-  <!-- 第一步：先顯示確認畫面 -->
-  <div class="card" id="gateCard">
+  <!-- 第 1 關：原本的第一個確認按鈕 -->
+  <div class="card" id="gateStep1">
     <div class="gate-box">
+      <div class="gate-step">確認 1 / 3</div>
       <div class="gate-title">🔐 茶會後台確認</div>
       <div class="gate-desc">此頁面包含茶會回饋與留言資料，請先確認你的身分後再開啟。</div>
-      <button type="button" class="confirm-btn" onclick="confirmMaintainer()">我確認我是維護者 ✅</button>
+      <button type="button" class="confirm-btn" onclick="goStep(2)">我確認我是維護者 ✅</button>
     </div>
   </div>
 
-  <!-- 第二步：按下確認後才顯示的後台內容 -->
+  <!-- 第 2 關：再按一次確認我是維護者 -->
+  <div class="card hidden" id="gateStep2">
+    <div class="gate-box">
+      <div class="gate-step">確認 2 / 3</div>
+      <div class="gate-title">🛡️ 再次確認身分</div>
+      <div class="gate-desc">為避免誤觸進入後台，請再按一次確認你是維護者。</div>
+      <button type="button" class="confirm-btn" onclick="goStep(3)">確認我是維護者 ✅</button>
+    </div>
+  </div>
+
+  <!-- 第 3 關：我非常確定我是維護者 -->
+  <div class="card hidden" id="gateStep3">
+    <div class="gate-box">
+      <div class="gate-step">確認 3 / 3</div>
+      <div class="gate-title">🚨 最終確認</div>
+      <div class="gate-desc">即將載入所有茶會回饋內容，請做最後一次確認。</div>
+      <button type="button" class="confirm-btn step-3" onclick="unlockAdmin()">我非常確定我是維護者 🔥</button>
+    </div>
+  </div>
+
+  <!-- 三關全過後才顯示的後台內容 -->
   <div class="card hidden" id="adminCard">
     <div class="admin-header">
       <h2>📋 回饋總覽 (<span id="totalCount">0</span>)</h2>
@@ -161,7 +195,24 @@
 
   let allResponses = [];
 
-  // 自動嘗試 X-Access-Key 與 X-Master-Key，確保讀取與刪除都不會因金鑰類型卡住
+  // 切換確認關卡（2 或 3）
+  function goStep(stepNum) {
+    document.getElementById('gateStep1').classList.add('hidden');
+    document.getElementById('gateStep2').classList.add('hidden');
+    document.getElementById('gateStep3').classList.add('hidden');
+    document.getElementById(`gateStep${stepNum}`).classList.remove('hidden');
+  }
+
+  // 第三關按完後解鎖後台並讀取資料
+  function unlockAdmin() {
+    document.getElementById('gateStep1').classList.add('hidden');
+    document.getElementById('gateStep2').classList.add('hidden');
+    document.getElementById('gateStep3').classList.add('hidden');
+    document.getElementById('adminCard').classList.remove('hidden');
+    loadResponses();
+  }
+
+  // 自動嘗試 X-Access-Key 與 X-Master-Key
   async function fetchBinWithAutoKey(endpoint, options = {}) {
     const keyHeaders = ['X-Access-Key', 'X-Master-Key'];
     let lastRes = null;
@@ -174,13 +225,6 @@
       if (res.status !== 401 && res.status !== 403) break;
     }
     return lastRes;
-  }
-
-  // 按下「我確認我是維護者」後才顯示後台並讀取資料
-  function confirmMaintainer() {
-    document.getElementById('gateCard').classList.add('hidden');
-    document.getElementById('adminCard').classList.remove('hidden');
-    loadResponses();
   }
 
   async function loadResponses() {
