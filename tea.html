@@ -23,12 +23,15 @@
       padding: 25px;
       border-radius: 16px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      position: relative;
     }
     h2 {
       text-align: center;
       color: #5c7a56;
       margin-top: 0;
       margin-bottom: 24px;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .form-group {
       margin-bottom: 18px;
@@ -65,7 +68,12 @@
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.15s ease;
+      position: relative;
+      z-index: 20;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
     button:hover {
       background-color: #496344;
@@ -74,44 +82,18 @@
       background-color: #a3b59f;
       cursor: not-allowed;
     }
+    button.dragging {
+      transition: none;
+      background-color: #3f5e3a;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
     #status {
       text-align: center;
       margin-top: 15px;
       font-size: 14px;
       font-weight: bold;
       line-height: 1.5;
-    }
-
-    /* 💦 隱藏彩蛋：潑出茶漬全螢幕覆蓋層 */
-    #teaSpillOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background:
-        radial-gradient(circle at 30% 35%, rgba(146, 84, 24, 0.88) 0%, rgba(146, 84, 24, 0) 48%),
-        radial-gradient(circle at 72% 62%, rgba(120, 63, 14, 0.9) 0%, rgba(120, 63, 14, 0) 52%),
-        radial-gradient(circle at 50% 50%, rgba(176, 108, 38, 0.82) 0%, rgba(105, 52, 10, 0.92) 100%);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
-      touch-action: none; /* 防止手機滑動時觸發瀏覽器上一頁或上下捲動 */
-      user-select: none;
-      -webkit-user-select: none;
-      transition: opacity 0.2s ease;
-    }
-    .spill-hint {
-      background: rgba(255, 255, 255, 0.92);
-      color: #5c3a18;
-      padding: 14px 22px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: bold;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-      pointer-events: none;
-      text-align: center;
+      min-height: 21px;
     }
   </style>
 </head>
@@ -119,16 +101,16 @@
 
 <div class="container">
   <div class="card">
-    <h2>茶會小調查</h2>
-    <form id="teaForm" novalidate>
+    <h2 id="secretTitle">茶會小調查</h2>
+    <form id="teaForm">
       <div class="form-group">
         <label for="feeling">對我們茶會的感覺</label>
-        <textarea id="feeling"></textarea>
+        <textarea id="feeling" required></textarea>
       </div>
 
       <div class="form-group">
         <label for="feedback">整體意見</label>
-        <textarea id="feedback"></textarea>
+        <textarea id="feedback" required></textarea>
       </div>
 
       <div class="form-group">
@@ -142,11 +124,6 @@
   </div>
 </div>
 
-<!-- 潑出茶漬互動層 -->
-<div id="teaSpillOverlay">
-  <div class="spill-hint" id="spillHintText">糟糕，茶打翻了！快用手指左右擦乾（0 / 5）</div>
-</div>
-
 <script>
   const BIN_ID = '6b1cf0189ae09061bba94134';
   const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
@@ -154,65 +131,122 @@
 
   const form = document.getElementById('teaForm');
   const submitBtn = document.getElementById('submitBtn');
+  const secretTitle = document.getElementById('secretTitle');
   const statusDiv = document.getElementById('status');
-  const teaSpillOverlay = document.getElementById('teaSpillOverlay');
-  const spillHintText = document.getElementById('spillHintText');
 
-  // 💦 啟動茶漬擦拭機關
-  function triggerTeaSpill() {
-    let wipeCount = 0;
-    let lastX = null;
-    let lastDirection = 0; // -1 為往左, 1 為往右
+  // 🏋️‍♂️ 隱藏機關：按住「提交」按鈕一路往上拖到「茶會小調查」標題，即跳轉 /wahu
+  let isDragging = false;
+  let startY = 0;
+  let currentOffsetY = 0;
+  let hasMovedEnough = false;
+  let suppressNextClick = false;
 
-    teaSpillOverlay.style.opacity = '1';
-    teaSpillOverlay.style.display = 'flex';
-    spillHintText.textContent = '糟糕，茶打翻了！快用手指左右擦乾（0 / 5）';
-
-    function handleMove(clientX) {
-      if (lastX === null) {
-        lastX = clientX;
-        return;
-      }
-      const diffX = clientX - lastX;
-      // 每次滑動超過 35px 且方向與上一次相反，算有效擦拭 1 下
-      if (Math.abs(diffX) > 35) {
-        const currentDir = diffX > 0 ? 1 : -1;
-        if (currentDir !== lastDirection) {
-          wipeCount++;
-          lastDirection = currentDir;
-          lastX = clientX;
-
-          // 每擦一下茶漬透明度就變淡一點
-          const remainingOpacity = Math.max(0.15, 1 - wipeCount * 0.17);
-          teaSpillOverlay.style.opacity = remainingOpacity.toString();
-          spillHintText.textContent = `糟糕，茶打翻了！快用手指左右擦乾（${Math.min(wipeCount, 5)} / 5）`;
-
-          if (wipeCount >= 5) {
-            spillHintText.textContent = '擦乾淨了，歡迎回來！';
-            setTimeout(() => {
-              window.location.href = '/wahu';
-            }, 300);
-          }
-        } else {
-          lastX = clientX;
-        }
-      }
-    }
-
-    // 支援手機觸控與電腦滑鼠滑動
-    teaSpillOverlay.ontouchstart = (e) => {
-      if (e.touches.length > 0) lastX = e.touches[0].clientX;
-    };
-    teaSpillOverlay.ontouchmove = (e) => {
-      if (e.touches.length > 0) handleMove(e.touches[0].clientX);
-    };
-    teaSpillOverlay.onmousemove = (e) => {
-      if (e.buttons === 1) handleMove(e.clientX);
-    };
-    teaSpillOverlay.onmousedown = (e) => {
-      lastX = e.clientX;
-    };
+  function resetButtonPosition() {
+    isDragging = false;
+    currentOffsetY = 0;
+    submitBtn.classList.remove('dragging');
+    submitBtn.style.transform = '';
+    submitBtn.textContent = '提交';
   }
+
+  function checkReachedTitle() {
+    const btnRect = submitBtn.getBoundingClientRect();
+    const titleRect = secretTitle.getBoundingClientRect();
+    // 當按鈕頂端或中心越過標題底部區域，視為成功扛到標題
+    return btnRect.top <= titleRect.bottom + 8;
+  }
+
+  function handleDragStart(clientY) {
+    if (submitBtn.disabled) return;
+    isDragging = true;
+    startY = clientY;
+    currentOffsetY = 0;
+    hasMovedEnough = false;
+    submitBtn.classList.add('dragging');
+  }
+
+  function handleDragMove(clientY) {
+    if (!isDragging) return;
+    const deltaY = clientY - startY;
+    // 只允許往上拖（deltaY < 0）
+    if (deltaY < 0) {
+      currentOffsetY = deltaY;
+      submitBtn.style.transform = `translateY(${currentOffsetY}px)`;
+
+      if (Math.abs(deltaY) > 15) {
+        hasMovedEnough = true;
+      }
+
+      const btnRect = submitBtn.getBoundingClientRect();
+      const titleRect = secretTitle.getBoundingClientRect();
+      const totalDistance = Math.max(1, btnRect.top - titleRect.bottom);
+      const progress = Math.min(1, Math.max(0, Math.abs(deltaY) / totalDistance));
+
+      if (progress > 0.75) {
+        submitBtn.textContent = '好重…快到頂了…';
+      } else if (progress > 0.3) {
+        submitBtn.textContent = '往上扛中…';
+      }
+
+      if (checkReachedTitle()) {
+        isDragging = false;
+        suppressNextClick = true;
+        submitBtn.textContent = '登頂成功，開門放行！';
+        statusDiv.style.color = '#5c7a56';
+        statusDiv.textContent = '登頂成功，正在前往後台。';
+        setTimeout(() => {
+          window.location.href = '/wahu';
+        }, 250);
+      }
+    } else {
+      currentOffsetY = 0;
+      submitBtn.style.transform = '';
+      submitBtn.textContent = '提交';
+    }
+  }
+
+  function handleDragEnd() {
+    if (!isDragging) return;
+    if (hasMovedEnough) {
+      suppressNextClick = true;
+      setTimeout(() => {
+        suppressNextClick = false;
+      }, 50);
+    }
+    resetButtonPosition();
+  }
+
+  // 觸控事件（iPhone / 手機）
+  submitBtn.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) {
+      handleDragStart(e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (isDragging && e.touches.length > 0) {
+      e.preventDefault();
+      handleDragMove(e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', handleDragEnd);
+  window.addEventListener('touchcancel', handleDragEnd);
+
+  // 滑鼠事件（電腦測試用）
+  submitBtn.addEventListener('mousedown', (e) => {
+    if (e.button === 0) {
+      handleDragStart(e.clientY);
+    }
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (isDragging) {
+      handleDragMove(e.clientY);
+    }
+  });
+
+  window.addEventListener('mouseup', handleDragEnd);
 
   // 自動嘗試 X-Access-Key 與 X-Master-Key
   async function fetchBinWithAutoKey(endpoint, options = {}) {
@@ -232,22 +266,9 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const feelingVal = document.getElementById('feeling').value.trim();
-    const feedbackVal = document.getElementById('feedback').value.trim();
-    const messageVal = document.getElementById('message').value.trim();
-
-    // 🕵️‍♂️ 偵測暗號：留言輸入「打翻了」即觸發潑茶彩蛋，不寫入資料庫
-    if (messageVal === '打翻了') {
-      form.reset();
-      statusDiv.textContent = '';
-      triggerTeaSpill();
-      return;
-    }
-
-    // 一般客人防呆檢查
-    if (!feelingVal || !feedbackVal) {
-      statusDiv.style.color = '#d9534f';
-      statusDiv.textContent = '請填寫前兩題的茶會感覺與整體意見再提交。';
+    // 若剛完成拖曳手勢，忽略這一次順便觸發的 click
+    if (suppressNextClick) {
+      suppressNextClick = false;
       return;
     }
 
@@ -256,9 +277,9 @@
     statusDiv.textContent = '';
 
     const newEntry = {
-      feeling: feelingVal,
-      feedback: feedbackVal,
-      message: messageVal,
+      feeling: document.getElementById('feeling').value.trim(),
+      feedback: document.getElementById('feedback').value.trim(),
+      message: document.getElementById('message').value.trim(),
       submittedAt: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })
     };
 
