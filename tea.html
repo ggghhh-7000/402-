@@ -66,7 +66,7 @@
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s, transform 0.14s ease;
+      transition: background 0.2s, transform 0.16s ease, box-shadow 0.2s ease;
       position: relative;
       z-index: 20;
       touch-action: none;
@@ -80,10 +80,16 @@
       background-color: #a3b59f;
       cursor: not-allowed;
     }
+    button.charging {
+      background-color: #6b7d47;
+      box-shadow: 0 0 0 4px rgba(107, 125, 71, 0.2);
+    }
+    button.ready-to-drag {
+      background-color: #8b5a2b;
+      box-shadow: 0 8px 20px rgba(139, 90, 43, 0.35);
+    }
     button.dragging {
-      transition: none;
-      background-color: #6f5237;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transition: background 0.2s, box-shadow 0.2s;
     }
     #status {
       text-align: center;
@@ -131,32 +137,55 @@
   const submitBtn = document.getElementById('submitBtn');
   const statusDiv = document.getElementById('status');
 
-  // 🏋️‍♂️ 隱藏機關：按住「提交」按鈕，完成「往上拉 ➔ 再往下拉」10 次即跳轉 /wahu
-  const TARGET_REPS = 10;
-  const UP_THRESHOLD = -48;   // 往上拉超過 48px
-  const DOWN_THRESHOLD = 48;  // 往下拉超過 48px
+  // ⏳⬇️⬆️ 三步驟按鈕機關：
+  // 1. 長按按鈕 5 秒
+  // 2. 往下拖
+  // 3. 拖回原位 -> 跳轉 /wahu
+  // 沒滿 5 秒亂拖或亂操作時，按鈕顯示：「你給我尊重按鈕」
+  const HOLD_DURATION_MS = 5000;
+  const DOWN_DRAG_THRESHOLD = 45;
+  const RETURN_ORIGIN_TOLERANCE = 22;
   const RESPECT_TEXT = '你給我尊重按鈕';
 
-  let isDragging = false;
-  let anchorY = 0;          // 每次往上拉或往下拉的基準點
-  let startX = 0;
-  let phase = 'WAIT_UP';    // 'WAIT_UP' 等待往上拉 -> 'WAIT_DOWN' 等待往下拉
-  let completedReps = 0;
-  let hasMoved = false;
+  let holdTimer = null;
+  let isHolding = false;
+  let isFiveSecReady = false;
+  let hasDraggedDown = false;
   let hasDisrespected = false;
+  let startX = 0;
+  let startY = 0;
   let suppressNextClick = false;
   let isUnlocking = false;
 
-  function triggerRespect() {
-    hasDisrespected = true;
-    phase = 'WAIT_UP';
-    completedReps = 0;
-    submitBtn.textContent = RESPECT_TEXT;
+  function clearHoldTimer() {
+    if (holdTimer !== null) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
   }
 
-  function resetDragVisual(keepRespect = false) {
-    isDragging = false;
-    submitBtn.classList.remove('dragging');
+  function showRespect() {
+    clearHoldTimer();
+    isHolding = false;
+    isFiveSecReady = false;
+    hasDraggedDown = false;
+    hasDisrespected = true;
+    suppressNextClick = true;
+    submitBtn.classList.remove('charging', 'ready-to-drag', 'dragging');
+    submitBtn.style.transform = '';
+    submitBtn.textContent = RESPECT_TEXT;
+
+    setTimeout(() => {
+      suppressNextClick = false;
+    }, 80);
+  }
+
+  function resetState(keepRespect = false) {
+    clearHoldTimer();
+    isHolding = false;
+    isFiveSecReady = false;
+    hasDraggedDown = false;
+    submitBtn.classList.remove('charging', 'ready-to-drag', 'dragging');
     submitBtn.style.transform = '';
     if (!isUnlocking) {
       submitBtn.textContent = keepRespect ? RESPECT_TEXT : '提交';
@@ -166,10 +195,13 @@
   function unlockPortal() {
     if (isUnlocking) return;
     isUnlocking = true;
-    isDragging = false;
+    clearHoldTimer();
+    isHolding = false;
+    isFiveSecReady = false;
+    hasDraggedDown = false;
     hasDisrespected = false;
     suppressNextClick = true;
-    submitBtn.classList.remove('dragging');
+    submitBtn.classList.remove('charging', 'ready-to-drag', 'dragging');
     submitBtn.style.transform = '';
     submitBtn.textContent = '提交';
 
@@ -178,114 +210,120 @@
     }, 200);
   }
 
-  function handleDragStart(clientX, clientY) {
+  function onPressStart(clientX, clientY) {
     if (submitBtn.disabled || isUnlocking) return;
-    isDragging = true;
-    startX = clientX;
-    anchorY = clientY;
-    hasMoved = false;
+
+    clearHoldTimer();
+    isHolding = true;
+    isFiveSecReady = false;
+    hasDraggedDown = false;
     hasDisrespected = false;
-    phase = 'WAIT_UP';
-    completedReps = 0;
+    startX = clientX;
+    startY = clientY;
+
     submitBtn.textContent = '提交';
-    submitBtn.classList.add('dragging');
+    submitBtn.classList.add('charging');
+
+    holdTimer = setTimeout(() => {
+      if (isHolding && !hasDisrespected) {
+        isFiveSecReady = true;
+        submitBtn.classList.remove('charging');
+        submitBtn.classList.add('ready-to-drag', 'dragging');
+      }
+    }, HOLD_DURATION_MS);
   }
 
-  function handleDragMove(clientX, clientY) {
-    if (!isDragging || isUnlocking) return;
+  function onPressMove(clientX, clientY) {
+    if (!isHolding || isUnlocking) return;
 
-    const deltaY = clientY - anchorY;
-    const dx = Math.abs(clientX - startX);
+    const dx = clientX - startX;
+    const dy = clientY - startY;
 
-    // 視覺跟隨（限制在合理上下範圍內）
-    const visualY = Math.max(-140, Math.min(140, deltaY));
-    submitBtn.style.transform = `translateY(${visualY}px)`;
-
-    if (Math.abs(deltaY) > 12 || dx > 12) {
-      hasMoved = true;
-    }
-
-    if (hasDisrespected) {
-      submitBtn.textContent = RESPECT_TEXT;
+    // 還沒撐滿 5 秒就明顯拖動（超過 18px），視為不尊重按鈕
+    if (!isFiveSecReady) {
+      if (Math.hypot(dx, dy) > 18) {
+        showRespect();
+      }
       return;
     }
 
-    // 水平亂晃太誇張視為不尊重按鈕
-    if (dx > 130) {
-      triggerRespect();
+    // 撐滿 5 秒後進入拖曳階段：先往下拖，再拖回原位
+    const clampedX = Math.max(-110, Math.min(110, dx));
+    const clampedY = Math.max(-35, Math.min(150, dy));
+    submitBtn.style.transform = `translate(${clampedX}px, ${clampedY}px)`;
+
+    // 往上拉太多或水平偏太多視為亂拖
+    if (dy < -30 || Math.abs(dx) > 105) {
+      showRespect();
       return;
     }
 
-    if (phase === 'WAIT_UP') {
-      // 第一步：往上拉
-      if (deltaY <= UP_THRESHOLD) {
-        phase = 'WAIT_DOWN';
-        anchorY = clientY; // 以最高點作為往下拉的起點
-      } else if (deltaY >= DOWN_THRESHOLD * 1.35) {
-        // 還沒往上拉就猛往下拽，視為走錯
-        triggerRespect();
-      }
-    } else if (phase === 'WAIT_DOWN') {
-      // 第二步：再往下拉，完成 1 次「往上拉 + 往下拉」
-      if (deltaY >= DOWN_THRESHOLD) {
-        completedReps++;
-        phase = 'WAIT_UP';
-        anchorY = clientY; // 以最低點作為下一輪往上拉的起點
+    // 第 2 步：往下拖超過門檻
+    if (!hasDraggedDown && dy >= DOWN_DRAG_THRESHOLD) {
+      hasDraggedDown = true;
+    }
 
-        if (completedReps >= TARGET_REPS) {
-          unlockPortal();
-        }
-      } else if (deltaY <= UP_THRESHOLD * 1.45) {
-        // 往上拉過頭太深卻沒往下拉，視為亂拉
-        triggerRespect();
-      }
+    // 第 3 步：已經往下拖過，現在拖回原本的位置
+    if (hasDraggedDown && Math.hypot(dx, dy) <= RETURN_ORIGIN_TOLERANCE) {
+      unlockPortal();
     }
   }
 
-  function handleDragEnd() {
-    if (!isDragging || isUnlocking) return;
+  function onPressEnd() {
+    if (!isHolding || isUnlocking) return;
 
-    if (hasMoved) {
-      suppressNextClick = true;
-      setTimeout(() => {
-        suppressNextClick = false;
-      }, 60);
+    const wasReady = isFiveSecReady;
+    const wasDraggedDown = hasDraggedDown;
+
+    // 如果已經滿 5 秒也往下拖了，但還沒拖回原位就放開，視為沒拖完亂放開
+    if (wasReady && wasDraggedDown) {
+      showRespect();
+      return;
     }
 
-    resetDragVisual(hasDisrespected);
+    // 如果已經滿 5 秒但根本沒往下拖就放開，當作一般點擊處理
+    if (wasReady && !wasDraggedDown) {
+      resetState(false);
+      return;
+    }
+
+    // 未滿 5 秒放開，正常重置
+    resetState(hasDisrespected);
   }
 
   // 觸控事件（iPhone / 手機）
   submitBtn.addEventListener('touchstart', (e) => {
     if (e.touches.length > 0) {
-      handleDragStart(e.touches[0].clientX, e.touches[0].clientY);
+      onPressStart(e.touches[0].clientX, e.touches[0].clientY);
     }
   }, { passive: true });
 
   window.addEventListener('touchmove', (e) => {
-    if (isDragging && e.touches.length > 0) {
-      e.preventDefault();
-      handleDragMove(e.touches[0].clientX, e.touches[0].clientY);
+    if (isHolding && e.touches.length > 0) {
+      if (isFiveSecReady) {
+        e.preventDefault();
+      }
+      onPressMove(e.touches[0].clientX, e.touches[0].clientY);
     }
   }, { passive: false });
 
-  window.addEventListener('touchend', handleDragEnd);
-  window.addEventListener('touchcancel', handleDragEnd);
+  window.addEventListener('touchend', onPressEnd);
+  window.addEventListener('touchcancel', onPressEnd);
 
   // 滑鼠事件（電腦測試用）
   submitBtn.addEventListener('mousedown', (e) => {
     if (e.button === 0) {
-      handleDragStart(e.clientX, e.clientY);
+      onPressStart(e.clientX, e.clientY);
     }
   });
 
   window.addEventListener('mousemove', (e) => {
-    if (isDragging) {
-      handleDragMove(e.clientX, e.clientY);
+    if (isHolding) {
+      onPressMove(e.clientX, e.clientY);
     }
   });
 
-  window.addEventListener('mouseup', handleDragEnd);
+  window.addEventListener('mouseup', onPressEnd);
 
   // 自動嘗試 X-Access-Key 與 X-Master-Key
   async function fetchBinWithAutoKey(endpoint, options = {}) {
