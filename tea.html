@@ -145,6 +145,120 @@
       pointer-events: none;
       z-index: 15;
     }
+
+    /* 搞笑 OAuth 授權視窗 */
+    .oauth-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(34, 29, 24, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .oauth-modal {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+    .oauth-badge {
+      display: inline-block;
+      background: #eef3ec;
+      color: #496344;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .oauth-title {
+      margin: 0 0 14px;
+      font-size: 21px;
+      color: #2f2a24;
+    }
+    .oauth-identity-box {
+      background: #faf8f4;
+      border: 1.5px solid #e6e0d6;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #4a4238;
+    }
+    .oauth-identity-box strong {
+      color: #1e88e5;
+      font-size: 15px;
+    }
+    .oauth-consent-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #f4f8ff;
+      border: 1.5px solid #c9defc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      margin-bottom: 10px;
+    }
+    .oauth-check-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #1e88e5;
+      background: #1e88e5;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .oauth-check-mark.unchecked {
+      background: #ffffff;
+      color: transparent;
+    }
+    .oauth-consent-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #243b53;
+      text-align: left;
+    }
+    .oauth-gag-tip {
+      min-height: 20px;
+      font-size: 12px;
+      color: #8b5a2b;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .oauth-login-btn {
+      width: 100%;
+      padding: 13px;
+      background-color: #1e88e5;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .oauth-login-btn:hover {
+      background-color: #1565c0;
+    }
+    .oauth-login-btn:active {
+      transform: scale(0.98);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -185,6 +299,27 @@
   </div>
 </div>
 
+<!-- 搞笑 OAuth 登入視窗 -->
+<div class="oauth-backdrop hidden" id="oauthModalBackdrop">
+  <div class="oauth-modal" role="dialog" aria-modal="true" aria-labelledby="oauthModalTitle">
+    <div class="oauth-badge">WAHU AUTH 2.0（搞笑版）</div>
+    <h3 class="oauth-title" id="oauthModalTitle">登入後台</h3>
+
+    <div class="oauth-identity-box">
+      以 <strong>維護者</strong> 的身分進入
+    </div>
+
+    <div class="oauth-consent-row" id="oauthConsentToggle">
+      <span class="oauth-check-mark" id="oauthCheckMark">✓</span>
+      <span class="oauth-consent-text">同意取用（更好笑的）</span>
+    </div>
+
+    <div class="oauth-gag-tip" id="oauthGagTip">已預設勾選：同意把所有茶會笑話打包交給維護者！😂</div>
+
+    <button type="button" class="oauth-login-btn" id="oauthLoginBtn">登入</button>
+  </div>
+</div>
+
 <script>
   const BIN_ID = '6b1cf0189ae09061bba94134';
   const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
@@ -197,6 +332,56 @@
   const yellowFrontZone = document.getElementById('yellowFrontZone');
   const smallCircleSlot = document.getElementById('smallCircleSlot');
   const smallCircle = document.getElementById('smallCircle');
+
+  const oauthModalBackdrop = document.getElementById('oauthModalBackdrop');
+  const oauthConsentToggle = document.getElementById('oauthConsentToggle');
+  const oauthCheckMark = document.getElementById('oauthCheckMark');
+  const oauthGagTip = document.getElementById('oauthGagTip');
+  const oauthLoginBtn = document.getElementById('oauthLoginBtn');
+
+  let isConsentChecked = true;
+  let isUnlocking = false;
+
+  const UNCHECK_JOKES = [
+    '取消勾選了？沒關係，反正維護者說了算！😎',
+    '想裝正經不勾？這後台本來就不正經！🤣',
+    '勾勾取消，笑點加倍（但還是會放你進去）！😂'
+  ];
+  const CHECK_JOKES = [
+    '已預設勾選：同意把所有茶會笑話打包交給維護者！😂',
+    '勾起來了！好笑程度正式突破天際！🎉',
+    '聰明！勾選同意取用更好笑的茶會內容！🍵'
+  ];
+  let toggleCounter = 0;
+
+  function openOAuthModal() {
+    isConsentChecked = true;
+    oauthCheckMark.classList.remove('unchecked');
+    oauthGagTip.textContent = '已預設勾選：同意把所有茶會笑話打包交給維護者！😂';
+    oauthModalBackdrop.classList.remove('hidden');
+  }
+
+  oauthConsentToggle.addEventListener('click', () => {
+    isConsentChecked = !isConsentChecked;
+    toggleCounter++;
+    if (isConsentChecked) {
+      oauthCheckMark.classList.remove('unchecked');
+      oauthGagTip.textContent = CHECK_JOKES[toggleCounter % CHECK_JOKES.length];
+    } else {
+      oauthCheckMark.classList.add('unchecked');
+      oauthGagTip.textContent = UNCHECK_JOKES[toggleCounter % UNCHECK_JOKES.length];
+    }
+  });
+
+  oauthLoginBtn.addEventListener('click', () => {
+    if (isUnlocking) return;
+    isUnlocking = true;
+    oauthLoginBtn.disabled = true;
+    oauthLoginBtn.textContent = '傳送維護者中... 🚀';
+    setTimeout(() => {
+      window.location.href = '/wahu';
+    }, 200);
+  });
 
   // 🌈 原本的隱藏機關（完整保留）：
   // 1. 長按按鈕 5 秒 -> 往下拖 -> 拖回原位
@@ -253,13 +438,12 @@
   let startX = 0;
   let startY = 0;
   let suppressNextClick = false;
-  let isUnlocking = false;
   let isCircleStageActive = false;
 
   // 🟡 小圓圈接力狀態：
   // 1. 拖到黃色前面等待 5 秒
   // 2. 等待小圓圈變成黃色
-  // 3. 再把小圓圈拖回原點 -> 跳轉 /wahu
+  // 3. 再把小圓圈拖回原點 -> 跳出 OAuth 登入視窗
   const CIRCLE_WAIT_MS = 5000;
   const CIRCLE_ORIGIN_TOLERANCE = 24;
 
@@ -314,7 +498,6 @@
     const rect = smallCircle.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const zoneRect = yellowFrontZone.getBoundingClientRect();
-    // 黃色區域前面（左側靠近黃色區域的感應帶）
     return cx >= zoneRect.left - 36 && cx <= zoneRect.right;
   }
 
@@ -323,6 +506,15 @@
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     return Math.hypot(cx - originCenterX, cy - originCenterY) <= CIRCLE_ORIGIN_TOLERANCE;
+  }
+
+  function completeCircleAndShowOAuth() {
+    circleDragging = false;
+    isCircleStageActive = false;
+    clearCircleWaitTimer();
+    yellowFrontZone.classList.add('hidden');
+    smallCircleSlot.classList.add('hidden');
+    openOAuthModal();
   }
 
   function handleCircleMove(clientX, clientY) {
@@ -335,7 +527,6 @@
     circleCurrentY = dy;
     smallCircle.style.transform = `translate(${circleCurrentX}px, ${circleCurrentY}px)`;
 
-    // 階段 A：還沒變黃之前，必須拖到黃色前面等待 5 秒
     if (!isCircleYellow) {
       if (isCircleNearYellowFront()) {
         if (circleWaitTimer === null) {
@@ -355,14 +546,8 @@
       return;
     }
 
-    // 階段 B：已經變成黃色了，把小圓圈拖回原點
     if (isCircleYellow && isCircleBackAtOrigin()) {
-      isUnlocking = true;
-      circleDragging = false;
-      clearCircleWaitTimer();
-      setTimeout(() => {
-        window.location.href = '/wahu';
-      }, 200);
+      completeCircleAndShowOAuth();
     }
   }
 
@@ -380,20 +565,14 @@
     if (!isCircleStageActive || !circleDragging || isUnlocking) return;
     circleDragging = false;
 
-    // 還沒變黃就放開，重置回原點
     if (!isCircleYellow) {
       clearCircleWaitTimer();
       resetCircleToOrigin('還沒等它變黃就放開啦！重來！');
       return;
     }
 
-    // 已經變黃但還沒拖回原點就放開，保留黃色狀態讓使用者繼續拖回原點
     if (isCircleYellow && isCircleBackAtOrigin()) {
-      isUnlocking = true;
-      clearCircleWaitTimer();
-      setTimeout(() => {
-        window.location.href = '/wahu';
-      }, 200);
+      completeCircleAndShowOAuth();
     }
   }
 
@@ -435,7 +614,6 @@
     }
   });
 
-  // 🌈 原送出按鈕機關邏輯（完整保留）
   function clearHoldTimer() {
     if (holdTimer !== null) {
       clearTimeout(holdTimer);
@@ -679,7 +857,6 @@
 
   window.addEventListener('mouseup', onPressEnd);
 
-  // 自動嘗試 X-Access-Key 與 X-Master-Key
   async function fetchBinWithAutoKey(endpoint, options = {}) {
     const keyHeaders = ['X-Access-Key', 'X-Master-Key'];
     let lastRes = null;
