@@ -29,8 +29,6 @@
       color: #5c7a56;
       margin-top: 0;
       margin-bottom: 24px;
-      user-select: none; /* 防止手機連點時反白選取文字 */
-      -webkit-user-select: none;
     }
     .form-group {
       margin-bottom: 18px;
@@ -89,16 +87,16 @@
 
 <div class="container">
   <div class="card">
-    <h2 id="secretTitle">茶會小調查</h2>
-    <form id="teaForm">
+    <h2>茶會小調查</h2>
+    <form id="teaForm" novalidate>
       <div class="form-group">
         <label for="feeling">對我們茶會的感覺</label>
-        <textarea id="feeling" required></textarea>
+        <textarea id="feeling"></textarea>
       </div>
 
       <div class="form-group">
         <label for="feedback">整體意見</label>
-        <textarea id="feedback" required></textarea>
+        <textarea id="feedback"></textarea>
       </div>
 
       <div class="form-group">
@@ -117,30 +115,13 @@
   const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
   const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
-  // 🕵️‍♂️ 隱藏機關：連續點擊標題「茶會小調查」5 次跳轉至 /wahu
-  let tapCount = 0;
-  let tapTimer = null;
-  const secretTitle = document.getElementById('secretTitle');
-
-  secretTitle.addEventListener('click', () => {
-    tapCount++;
-    clearTimeout(tapTimer);
-
-    if (tapCount >= 5) {
-      tapCount = 0;
-      window.location.href = '/wahu';
-      return;
-    }
-
-    // 超過 2 秒沒繼續點就自動歸零
-    tapTimer = setTimeout(() => {
-      tapCount = 0;
-    }, 2000);
-  });
-
   const form = document.getElementById('teaForm');
   const submitBtn = document.getElementById('submitBtn');
   const statusDiv = document.getElementById('status');
+
+  // 🕵️‍♂️ 反向操作機關：三個欄位皆空白時，連續按 3 次「提交」跳轉 /wahu
+  let emptyClickCount = 0;
+  let emptyClickTimer = null;
 
   // 自動嘗試 X-Access-Key 與 X-Master-Key
   async function fetchBinWithAutoKey(endpoint, options = {}) {
@@ -159,14 +140,44 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    const feelingVal = document.getElementById('feeling').value.trim();
+    const feedbackVal = document.getElementById('feedback').value.trim();
+    const messageVal = document.getElementById('message').value.trim();
+
+    // 判斷是否三個欄位都留白
+    if (!feelingVal && !feedbackVal && !messageVal) {
+      emptyClickCount++;
+      clearTimeout(emptyClickTimer);
+
+      if (emptyClickCount >= 3) {
+        emptyClickCount = 0;
+        window.location.href = '/wahu';
+        return;
+      }
+
+      // 超過 3 秒沒再按空白提交，計數歸零
+      emptyClickTimer = setTimeout(() => {
+        emptyClickCount = 0;
+      }, 3000);
+
+      statusDiv.style.color = '#d9534f';
+      statusDiv.textContent = '請先填寫內容再提交。';
+      return;
+    }
+
+    // 只要有填寫內容，就重置空白連擊計數
+    emptyClickCount = 0;
+    clearTimeout(emptyClickTimer);
+
     submitBtn.disabled = true;
     submitBtn.textContent = '傳送中...';
     statusDiv.textContent = '';
 
     const newEntry = {
-      feeling: document.getElementById('feeling').value.trim(),
-      feedback: document.getElementById('feedback').value.trim(),
-      message: document.getElementById('message').value.trim(),
+      feeling: feelingVal,
+      feedback: feedbackVal,
+      message: messageVal,
       submittedAt: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })
     };
 
