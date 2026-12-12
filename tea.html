@@ -29,6 +29,8 @@
       color: #5c7a56;
       margin-top: 0;
       margin-bottom: 24px;
+      user-select: none; /* 防止手機連點時反白選取文字 */
+      -webkit-user-select: none;
     }
     .form-group {
       margin-bottom: 18px;
@@ -81,28 +83,13 @@
       font-weight: bold;
       line-height: 1.5;
     }
-    .maintainer-footer {
-      text-align: center;
-      margin-top: 20px;
-    }
-    .maintainer-link {
-      color: #3b82f6;
-      font-size: 12px;
-      text-decoration: none;
-      background: none;
-      border: none;
-      padding: 0;
-    }
-    .maintainer-link:hover {
-      text-decoration: underline;
-    }
   </style>
 </head>
 <body>
 
 <div class="container">
   <div class="card">
-    <h2>茶會小調查</h2>
+    <h2 id="secretTitle">茶會小調查</h2>
     <form id="teaForm">
       <div class="form-group">
         <label for="feeling">對我們茶會的感覺</label>
@@ -123,10 +110,6 @@
       <div id="status"></div>
     </form>
   </div>
-
-  <div class="maintainer-footer">
-    <a href="/wahu" class="maintainer-link">我是維護者</a>
-  </div>
 </div>
 
 <script>
@@ -134,11 +117,32 @@
   const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
   const URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
+  // 🕵️‍♂️ 隱藏機關：連續點擊標題「茶會小調查」5 次跳轉至 /wahu
+  let tapCount = 0;
+  let tapTimer = null;
+  const secretTitle = document.getElementById('secretTitle');
+
+  secretTitle.addEventListener('click', () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+
+    if (tapCount >= 5) {
+      tapCount = 0;
+      window.location.href = '/wahu';
+      return;
+    }
+
+    // 超過 2 秒沒繼續點就自動歸零
+    tapTimer = setTimeout(() => {
+      tapCount = 0;
+    }, 2000);
+  });
+
   const form = document.getElementById('teaForm');
   const submitBtn = document.getElementById('submitBtn');
   const statusDiv = document.getElementById('status');
 
-  // 自動嘗試 X-Access-Key 與 X-Master-Key，避免金鑰類型不符導致連線失敗
+  // 自動嘗試 X-Access-Key 與 X-Master-Key
   async function fetchBinWithAutoKey(endpoint, options = {}) {
     const keyHeaders = ['X-Access-Key', 'X-Master-Key'];
     let lastRes = null;
@@ -174,7 +178,6 @@
       }
       const getData = await getRes.json();
 
-      // 相容不同的初始 JSON 格式
       const record = getData.record || {};
       const currentList = Array.isArray(record.responses) ? record.responses : [];
       currentList.push(newEntry);
