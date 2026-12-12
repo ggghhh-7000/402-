@@ -66,7 +66,7 @@
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s, transform 0.16s ease, box-shadow 0.2s ease;
+      transition: background 0.2s, transform 0.16s ease, box-shadow 0.2s ease, color 0.15s ease;
       position: relative;
       z-index: 20;
       touch-action: none;
@@ -88,8 +88,9 @@
       background-color: #8b5a2b;
       box-shadow: 0 8px 20px rgba(139, 90, 43, 0.35);
     }
-    button.dragging {
-      transition: background 0.2s, box-shadow 0.2s;
+    button.rainbow-mode {
+      transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
     #status {
       text-align: center;
@@ -137,17 +138,56 @@
   const submitBtn = document.getElementById('submitBtn');
   const statusDiv = document.getElementById('status');
 
-  // ⏳⬇️⬆️ 三步驟按鈕機關：
-  // 1. 長按按鈕 5 秒
-  // 2. 往下拖
-  // 3. 拖回原位 -> 跳轉 /wahu
-  // 沒滿 5 秒亂拖或亂操作時，按鈕顯示：「你給我尊重按鈕」
+  // 🌈 完整隱藏機關：
+  // 1. 長按按鈕 5 秒 -> 往下拖 -> 拖回原位
+  // 2. 拖回原位後繼續按住不放，跳出「紅橙黃綠藍靛紫」每色停留 1 秒，重複 2 次
+  // 3. 在「第二次的黃」停留期間放開 -> 跳轉 /wahu
+  // 走錯、亂拖、或非第二次黃色時放開 / 逾時 -> 按鈕顯示「你給我尊重按鈕」
   const HOLD_DURATION_MS = 5000;
   const DOWN_DRAG_THRESHOLD = 45;
   const RETURN_ORIGIN_TOLERANCE = 22;
+  const STEP_DURATION_MS = 1000;
+  const REPEAT_CYCLES = 2;
   const RESPECT_TEXT = '你給我尊重按鈕';
 
+  const RAINBOW_COLORS = [
+    { name: '紅', bg: '#e53935', fg: '#ffffff' },
+    { name: '橙', bg: '#fb8c00', fg: '#ffffff' },
+    { name: '黃', bg: '#fdd835', fg: '#2b2118' },
+    { name: '綠', bg: '#43a047', fg: '#ffffff' },
+    { name: '藍', bg: '#1e88e5', fg: '#ffffff' },
+    { name: '靛', bg: '#3949ab', fg: '#ffffff' },
+    { name: '紫', bg: '#8e24aa', fg: '#ffffff' }
+  ];
+
+  // 產生 2 輪紅橙黃綠藍靛紫序列
+  const RAINBOW_SEQUENCE = [];
+  let secondYellowIndex = -1;
+  let yellowSeenCount = 0;
+
+  for (let cycle = 1; cycle <= REPEAT_CYCLES; cycle++) {
+    RAINBOW_COLORS.forEach((c) => {
+      const idx = RAINBOW_SEQUENCE.length;
+      RAINBOW_SEQUENCE.push({
+        ...c,
+        cycle,
+        isSecondYellow: false
+      });
+      if (c.name === '黃') {
+        yellowSeenCount++;
+        if (yellowSeenCount === 2) {
+          RAINBOW_SEQUENCE[idx].isSecondYellow = true;
+          secondYellowIndex = idx;
+        }
+      }
+    });
+  }
+
   let holdTimer = null;
+  let rainbowTimer = null;
+  let rainbowStepIndex = -1;
+  let isRainbowActive = false;
+
   let isHolding = false;
   let isFiveSecReady = false;
   let hasDraggedDown = false;
@@ -164,14 +204,32 @@
     }
   }
 
+  function clearRainbowTimer() {
+    if (rainbowTimer !== null) {
+      clearTimeout(rainbowTimer);
+      rainbowTimer = null;
+    }
+  }
+
+  function clearButtonInlineColors() {
+    submitBtn.style.backgroundColor = '';
+    submitBtn.style.color = '';
+  }
+
   function showRespect() {
     clearHoldTimer();
+    clearRainbowTimer();
+    clearButtonInlineColors();
+
+    isRainbowActive = false;
+    rainbowStepIndex = -1;
     isHolding = false;
     isFiveSecReady = false;
     hasDraggedDown = false;
     hasDisrespected = true;
     suppressNextClick = true;
-    submitBtn.classList.remove('charging', 'ready-to-drag', 'dragging');
+
+    submitBtn.classList.remove('charging', 'ready-to-drag', 'rainbow-mode');
     submitBtn.style.transform = '';
     submitBtn.textContent = RESPECT_TEXT;
 
@@ -182,11 +240,18 @@
 
   function resetState(keepRespect = false) {
     clearHoldTimer();
+    clearRainbowTimer();
+    clearButtonInlineColors();
+
+    isRainbowActive = false;
+    rainbowStepIndex = -1;
     isHolding = false;
     isFiveSecReady = false;
     hasDraggedDown = false;
-    submitBtn.classList.remove('charging', 'ready-to-drag', 'dragging');
+
+    submitBtn.classList.remove('charging', 'ready-to-drag', 'rainbow-mode');
     submitBtn.style.transform = '';
+
     if (!isUnlocking) {
       submitBtn.textContent = keepRespect ? RESPECT_TEXT : '提交';
     }
@@ -196,12 +261,18 @@
     if (isUnlocking) return;
     isUnlocking = true;
     clearHoldTimer();
+    clearRainbowTimer();
+    clearButtonInlineColors();
+
+    isRainbowActive = false;
+    rainbowStepIndex = -1;
     isHolding = false;
     isFiveSecReady = false;
     hasDraggedDown = false;
     hasDisrespected = false;
     suppressNextClick = true;
-    submitBtn.classList.remove('charging', 'ready-to-drag', 'dragging');
+
+    submitBtn.classList.remove('charging', 'ready-to-drag', 'rainbow-mode');
     submitBtn.style.transform = '';
     submitBtn.textContent = '提交';
 
@@ -210,10 +281,50 @@
     }, 200);
   }
 
+  function applyRainbowStep(index) {
+    rainbowStepIndex = index;
+    const item = RAINBOW_SEQUENCE[index];
+    submitBtn.classList.remove('charging', 'ready-to-drag');
+    submitBtn.classList.add('rainbow-mode');
+    submitBtn.style.backgroundColor = item.bg;
+    submitBtn.style.color = item.fg;
+    submitBtn.textContent = item.name;
+
+    rainbowTimer = setTimeout(() => {
+      if (!isRainbowActive || isUnlocking) return;
+
+      // 如果剛結束的是「第二次的黃」且使用者仍未放開，視為錯過時機
+      if (index === secondYellowIndex) {
+        showRespect();
+        return;
+      }
+
+      const nextIndex = index + 1;
+      if (nextIndex < RAINBOW_SEQUENCE.length) {
+        applyRainbowStep(nextIndex);
+      } else {
+        showRespect();
+      }
+    }, STEP_DURATION_MS);
+  }
+
+  function startRainbowSequence() {
+    isFiveSecReady = false;
+    hasDraggedDown = false;
+    isRainbowActive = true;
+    submitBtn.style.transform = '';
+    applyRainbowStep(0);
+  }
+
   function onPressStart(clientX, clientY) {
     if (submitBtn.disabled || isUnlocking) return;
 
     clearHoldTimer();
+    clearRainbowTimer();
+    clearButtonInlineColors();
+
+    isRainbowActive = false;
+    rainbowStepIndex = -1;
     isHolding = true;
     isFiveSecReady = false;
     hasDraggedDown = false;
@@ -221,20 +332,30 @@
     startX = clientX;
     startY = clientY;
 
+    submitBtn.classList.remove('rainbow-mode');
     submitBtn.textContent = '提交';
     submitBtn.classList.add('charging');
 
     holdTimer = setTimeout(() => {
-      if (isHolding && !hasDisrespected) {
+      if (isHolding && !hasDisrespected && !isRainbowActive) {
         isFiveSecReady = true;
         submitBtn.classList.remove('charging');
-        submitBtn.classList.add('ready-to-drag', 'dragging');
+        submitBtn.classList.add('ready-to-drag');
       }
     }, HOLD_DURATION_MS);
   }
 
   function onPressMove(clientX, clientY) {
     if (!isHolding || isUnlocking) return;
+
+    // 彩虹變色進行中時，若手指亂滑偏離太多，視為不尊重按鈕
+    if (isRainbowActive) {
+      const distFromOrigin = Math.hypot(clientX - startX, clientY - startY);
+      if (distFromOrigin > 55) {
+        showRespect();
+      }
+      return;
+    }
 
     const dx = clientX - startX;
     const dy = clientY - startY;
@@ -252,42 +373,50 @@
     const clampedY = Math.max(-35, Math.min(150, dy));
     submitBtn.style.transform = `translate(${clampedX}px, ${clampedY}px)`;
 
-    // 往上拉太多或水平偏太多視為亂拖
     if (dy < -30 || Math.abs(dx) > 105) {
       showRespect();
       return;
     }
 
-    // 第 2 步：往下拖超過門檻
     if (!hasDraggedDown && dy >= DOWN_DRAG_THRESHOLD) {
       hasDraggedDown = true;
     }
 
-    // 第 3 步：已經往下拖過，現在拖回原本的位置
+    // 拖回原本位置後，不放開手指直接進入彩虹變色階段
     if (hasDraggedDown && Math.hypot(dx, dy) <= RETURN_ORIGIN_TOLERANCE) {
-      unlockPortal();
+      startRainbowSequence();
     }
   }
 
   function onPressEnd() {
     if (!isHolding || isUnlocking) return;
 
+    // 彩虹階段放開：只有剛好在「第二次的黃」才通關！
+    if (isRainbowActive) {
+      if (rainbowStepIndex === secondYellowIndex) {
+        unlockPortal();
+      } else {
+        showRespect();
+      }
+      return;
+    }
+
     const wasReady = isFiveSecReady;
     const wasDraggedDown = hasDraggedDown;
 
-    // 如果已經滿 5 秒也往下拖了，但還沒拖回原位就放開，視為沒拖完亂放開
+    // 已滿 5 秒且往下拖了但還沒拖回原位就放開
     if (wasReady && wasDraggedDown) {
       showRespect();
       return;
     }
 
-    // 如果已經滿 5 秒但根本沒往下拖就放開，當作一般點擊處理
+    // 已滿 5 秒但沒往下拖就放開
     if (wasReady && !wasDraggedDown) {
       resetState(false);
       return;
     }
 
-    // 未滿 5 秒放開，正常重置
+    // 未滿 5 秒放開
     resetState(hasDisrespected);
   }
 
@@ -300,7 +429,7 @@
 
   window.addEventListener('touchmove', (e) => {
     if (isHolding && e.touches.length > 0) {
-      if (isFiveSecReady) {
+      if (isFiveSecReady || isRainbowActive) {
         e.preventDefault();
       }
       onPressMove(e.touches[0].clientX, e.touches[0].clientY);
