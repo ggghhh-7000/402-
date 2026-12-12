@@ -154,7 +154,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 9999;
     }
     .oauth-modal {
@@ -246,6 +246,7 @@
       font-size: 14px;
       color: #2f2a24;
       font-weight: 500;
+      line-height: 1.35;
     }
     .oauth-feedback {
       min-height: 20px;
@@ -274,6 +275,231 @@
       background-color: #1565c0;
     }
     .oauth-login-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 第二個 OAuth（10 個搞笑勾勾） */
+    .oauth2-badge {
+      display: inline-block;
+      background: #fff3c4;
+      color: #7a5800;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .oauth2-list {
+      background: #fffdf7;
+      border: 1.5px solid #f0e3b6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+
+    /* 偷看者帳密登入視窗 */
+    .peek-login-modal {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+    }
+    .peek-field {
+      margin-bottom: 14px;
+    }
+    .peek-field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #2f2a24;
+      margin-bottom: 6px;
+    }
+    .peek-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #dcd6cd;
+      font-size: 15px;
+      color: #2f2a24;
+      font-family: inherit;
+    }
+    .peek-input:focus {
+      outline: none;
+      border-color: #1e88e5;
+    }
+    .peek-input[readonly] {
+      background-color: #f4f6f8;
+      color: #4a4238;
+      font-weight: bold;
+    }
+    .peek-hint-box {
+      background: #eef6ff;
+      border: 1px dashed #1e88e5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #1565c0;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    /* 第三個 OAuth（Google OAuth 風格＋100 項誇張搞笑取用＋唯一可看：客人回饋） */
+    .google-oauth-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.3);
+      max-height: 94vh;
+      overflow-y: auto;
+      color: #1f1f1f;
+    }
+    .google-brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .google-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .google-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .google-brand-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #444746;
+      letter-spacing: 0.2px;
+    }
+    .google-oauth-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 500;
+      color: #1f1f1f;
+      text-align: center;
+    }
+    .google-account-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #dadce0;
+      border-radius: 999px;
+      padding: 6px 14px;
+      margin: 0 auto 14px;
+      width: fit-content;
+      font-size: 13px;
+      color: #3c4043;
+      background: #f8f9fa;
+    }
+    .google-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1a73e8;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .google-scope-box {
+      border: 1px solid #dadce0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .google-scope-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f1f1f;
+      margin-bottom: 8px;
+    }
+    .google-scope-count {
+      font-size: 12px;
+      color: #1a73e8;
+      background: #e8f0fe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .google-100-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border-top: 1px solid #f1f3f4;
+      padding-top: 4px;
+    }
+    .google-100-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 2px;
+      border-bottom: 1px solid #f8f9fa;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #202124;
+    }
+    .google-100-num {
+      color: #5f6368;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 28px;
+    }
+    .google-view-only-box {
+      border: 1.5px solid #1a73e8;
+      background: #f4f8ff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .google-view-only-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #174ea6;
+      margin-bottom: 6px;
+    }
+    .google-view-only-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1f1f1f;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .google-continue-btn {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: none;
+      background-color: #1a73e8;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .google-continue-btn:hover {
+      background-color: #1557b0;
+    }
+    .google-continue-btn:active {
       transform: scale(0.98);
     }
 
@@ -317,7 +543,7 @@
   </div>
 </div>
 
-<!-- OAuth 登入視窗 -->
+<!-- 第一個 OAuth 登入視窗 -->
 <div class="oauth-backdrop hidden" id="oauthModalBackdrop">
   <div class="oauth-modal" role="dialog" aria-modal="true" aria-labelledby="oauthModalTitle">
     <h3 class="oauth-title" id="oauthModalTitle">登入後台</h3>
@@ -365,6 +591,79 @@
   </div>
 </div>
 
+<!-- 第二個 OAuth（10 個每次都不一樣的搞笑勾選項目） -->
+<div class="oauth-backdrop hidden" id="oauth2Backdrop">
+  <div class="oauth-modal" role="dialog" aria-modal="true">
+    <div style="text-align:center;">
+      <div class="oauth2-badge">SECOND OAUTH 🎭 10 連搞笑勾選</div>
+    </div>
+    <h3 class="oauth-title">再一次 OAuth 確認</h3>
+    <div class="oauth2-list" id="oauth2List"></div>
+    <div class="oauth-feedback ok-joke" id="oauth2Feedback">10 個搞笑勾勾全滿，準備迎接偷看密碼關卡！😂</div>
+    <button type="button" class="oauth-login-btn" id="oauth2LoginBtn">登入</button>
+  </div>
+</div>
+
+<!-- 偷看者帳密登入視窗 -->
+<div class="oauth-backdrop hidden" id="peekLoginBackdrop">
+  <div class="peek-login-modal" role="dialog" aria-modal="true">
+    <h3 class="oauth-title">後台身分驗證</h3>
+    <div class="peek-field">
+      <label class="peek-field-label" for="peekUsername">Username:</label>
+      <input type="text" class="peek-input" id="peekUsername" value="Admin" readonly>
+    </div>
+    <div class="peek-field">
+      <label class="peek-field-label" for="peekPassword">Password:</label>
+      <input type="text" class="peek-input" id="peekPassword" placeholder="請輸入密碼" autocomplete="off">
+    </div>
+    <div class="peek-hint-box">在偷看的人 密碼是「我在偷看」</div>
+    <div class="oauth-feedback" id="peekFeedback"></div>
+    <button type="button" class="oauth-login-btn" id="peekSubmitBtn">登入</button>
+  </div>
+</div>
+
+<!-- 第三個 OAuth（Google 風格＋100 項誇張搞笑取用＋唯一可看：客人回饋） -->
+<div class="oauth-backdrop hidden" id="googleOAuth3Backdrop">
+  <div class="google-oauth-modal" role="dialog" aria-modal="true" aria-labelledby="googleOAuth3Title">
+    <div class="google-brand-header">
+      <div class="google-dots" aria-hidden="true">
+        <span class="google-dot" style="background:#4285F4;"></span>
+        <span class="google-dot" style="background:#EA4335;"></span>
+        <span class="google-dot" style="background:#FBBC05;"></span>
+        <span class="google-dot" style="background:#34A853;"></span>
+      </div>
+      <span class="google-brand-text">使用 Google 帳戶登入</span>
+    </div>
+
+    <h3 class="google-oauth-title" id="googleOAuth3Title">要求茶會後台存取權限</h3>
+
+    <div class="google-account-pill">
+      <span class="google-avatar">偷</span>
+      <span>Admin（正在偷看茶會後台）</span>
+    </div>
+
+    <div class="google-scope-box">
+      <div class="google-scope-header">
+        <span>要取用的項目</span>
+        <span class="google-scope-count">共 100 項誇張權限</span>
+      </div>
+      <div class="google-100-list" id="google100List"></div>
+    </div>
+
+    <div class="google-view-only-box">
+      <div class="google-view-only-title">可以讓你看的項目（只有一個）：</div>
+      <div class="google-view-only-item" id="googleViewOnlyToggle">
+        <span class="oauth-box" id="googleViewOnlyBox">✓</span>
+        <span>客人回饋</span>
+      </div>
+    </div>
+
+    <div class="oauth-feedback ok-joke" id="googleOAuth3Feedback">100 項胡鬧權限已打包，唯一能看的只有「客人回饋」！😂</div>
+
+    <button type="button" class="google-continue-btn" id="googleOAuth3LoginBtn">登入</button>
+  </div>
+</div>
+
 <script>
   const BIN_ID = '6b1cf0189ae09061bba94134';
   const API_KEY = '$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm';
@@ -383,8 +682,262 @@
   const oauthFeedback = document.getElementById('oauthFeedback');
   const oauthLoginBtn = document.getElementById('oauthLoginBtn');
 
+  const oauth2Backdrop = document.getElementById('oauth2Backdrop');
+  const oauth2List = document.getElementById('oauth2List');
+  const oauth2Feedback = document.getElementById('oauth2Feedback');
+  const oauth2LoginBtn = document.getElementById('oauth2LoginBtn');
+
+  const peekLoginBackdrop = document.getElementById('peekLoginBackdrop');
+  const peekPassword = document.getElementById('peekPassword');
+  const peekFeedback = document.getElementById('peekFeedback');
+  const peekSubmitBtn = document.getElementById('peekSubmitBtn');
+
+  const googleOAuth3Backdrop = document.getElementById('googleOAuth3Backdrop');
+  const google100List = document.getElementById('google100List');
+  const googleViewOnlyToggle = document.getElementById('googleViewOnlyToggle');
+  const googleViewOnlyBox = document.getElementById('googleViewOnlyBox');
+  const googleOAuth3Feedback = document.getElementById('googleOAuth3Feedback');
+  const googleOAuth3LoginBtn = document.getElementById('googleOAuth3LoginBtn');
+
   let isUnlocking = false;
 
+  // 第三個 OAuth：100 個每一個都誇張又好笑的取用項目
+  const GOOGLE_100_FUNNY_SCOPES = [
+    '偷看你上輩子是不是一顆茶葉蛋 🥚',
+    '徵收你今天喝茶時發出的「哈～」舒爽聲版權 🍵',
+    '掃描你是不是正穿著睡褲假裝在上班 🩳',
+    '讀取你剛剛眨眼時腦袋裡跑過幾隻羊駝 🦙',
+    '沒收你明天早上想賴床的 47 秒 ⏰',
+    '偷聽你心裡默念「這到底要按幾關」的分貝數 📢',
+    '偵測你手機螢幕上有沒有沾到餅乾屑屑 🍪',
+    '借用你右手食指的靈魂去按下一顆按鈕 👆',
+    '計算你今天對著螢幕傻笑的總時數 😂',
+    '查收你是不是把茶包泡了八百遍還在泡 🫖',
+    '偷看你冰箱裡那瓶放到過期的飲料 🥤',
+    '授權系統在你打噴嚏時幫你喊一聲「保重」🤧',
+    '讀取你對「東方美人茶」是不是真的有美人濾鏡 ✨',
+    '沒收你假裝聽得懂專業術語的點頭次數 🙄',
+    '偷聽你貓狗有沒有在旁邊鄙視你的手速 🐱',
+    '掃描你黑眼圈跟茶湯顏色的相似度 🎨',
+    '借走你一點點智商去應付這 100 條廢話 🧠',
+    '偵測你是不是正在等外送員按門鈴 📦',
+    '偷看你相簿裡第 42 張照片在拍什麼 📸',
+    '查收你今天說「等一下」但其實根本沒等の次數 ⏳',
+    '沒收你把鬧鐘按掉五次的黑歷史 🔔',
+    '讀取你喝熱茶被燙到舌頭時的內心尖叫 🔥',
+    '偷聽你洗澡時唱歌有沒有走音 🎤',
+    '授權系統替你決定今晚宵夜要吃鹹酥雞還是滷味 🍗',
+    '偵測你是不是正在用單手做高難度滑動 📱',
+    '借走你一顆隱形的勇氣去面對後台資料 🛡️',
+    '偷看你書桌角落那張寫了一半的廢紙 📝',
+    '查收你對茶點甜度「微糖但其實很甜」的怨念 🍬',
+    '沒收你跟別人聊天時句尾偷加的語助詞 🗣️',
+    '讀取你今天發呆望向窗外的文青指數 🪟',
+    '偷聽你鍵盤或螢幕被戳太大力時的抗議聲 💥',
+    '授權系統幫你把「好累」翻譯成「我想喝茶」 😴',
+    '偵測你是不是正在躲避老闆或老師的視線 👀',
+    '借走你 0.01 秒的專注力去讀完這行字 🔍',
+    '偷看你襪子是不是穿成左右不同邊 🧦',
+    '查收你今天嘆氣的頻率是不是比呼吸還快😮‍💨',
+    '沒收你說「我最後看一眼就睡」的謊言 🌙',
+    '讀取你看到這麼多關卡時的瞳孔地震程度 🫨',
+    '偷聽你肚子咕嚕叫的真實音量 腹鳴聲 🫃',
+    '授權系統在你迷路時幫你指往茶水間方向 🧭',
+    '偵測你是不是已經忘記第一關長什麼樣子了 🤔',
+    '借走你一點點耐性，因為快到一半囉 💪',
+    '偷看你搜尋紀錄裡最荒謬的那個關鍵字 🔎',
+    '查收你把飲料杯當成麥克風的紀錄 🎙️',
+    '沒收你裝作很忙其實在划水的演技 🚣',
+    '讀取你對「這關怎麼還在」的崩潰指數 🤯',
+    '偷聽你椅子發出「嘎吱」聲的尷尬時刻 🪑',
+    '授權系統幫你把好心情打包進後台快取 🎁',
+    '偵測你是不是正在忍住不笑出聲 🤐',
+    '借走你一半的幽默感來撐過第 50 條 🎭',
+    '偷看你口袋裡是不是只剩一張發票跟灰塵 🧾',
+    '查收你今天喝了幾口水（應該很少） 💧',
+    '沒收你對「維護者」三個字的幻想 ✨',
+    '讀取你手指滑動時的摩擦係數 📊',
+    '偷聽你心裡是不是在想「這誰寫的」 😈',
+    '授權系統在關鍵時刻幫你按一聲「拍拍」 🤗',
+    '偵測你是不是已經進入自動導航模式  autopilot 🧭',
+    '借走你一丁點幸運值去抽下一杯好茶 🍀',
+    '偷看你鬧鐘列表裡到底設了幾個 10 分鐘 ⏱️',
+    '查收你今天對天氣的隨口抱怨 ☀️',
+    '沒收你假裝很冷靜其實很想快點進去的表情 😎',
+    '讀取你看到第 62 條還願意往下滑的毅力 🏆',
+    '偷聽你按錯時心裡蹦出的消音髒話 🔇',
+    '授權系統幫你把笑點調到最高靈敏度 📈',
+    '偵測你是不是正斜躺在沙發或床上 🛋️',
+    '借走你一撮幻想出來的茶香香氣 🍃',
+    '偷看你備忘錄裡寫了什麼神祕代號 🗒️',
+    '查收你今天說「沒事啦」但其實有事的次數 💬',
+    '沒收你把這當成正經企業系統的錯覺 🏢',
+    '讀取你撐過三分之二路程的堅強意志 💎',
+    '偷聽你手機通知跳出來時的心跳聲 💓',
+    '授權系統幫你替所有茶會客人比一個讚 👍',
+    '偵測你是不是已經開始懷疑人生了 🌌',
+    '借走你一點點口渴感去配茶點 🍰',
+    '偷看你桌布是不是還停留在三年前 🖼️',
+    '查收你今天不小心點開又關掉的 App 📲',
+    '沒收你想要直接跳過閱讀的衝動 ⚡',
+    '讀取你對「只剩最後二十幾條」的解脫感 🕊️',
+    '偷聽你翻頁或滑動時指腹的悄悄話 🤫',
+    '授權系統幫你把荒謬快樂值寫入記憶體 💾',
+    '偵測你是不是已經笑到肩膀在抖了 🤣',
+    '借走你最後一點嚴肅包袱丟進垃圾桶 🗑️',
+    '偷看你今天有沒有好好吃飯 🍱',
+    '查收你對「偷看者」身分的自我認同度 🕵️',
+    '沒收你想要抱怨太鬧的權利（笑死） 😂',
+    '讀取你接近終點線時的興奮小宇宙 🚀',
+    '偷聽你心裡倒數 100 條的節奏感 🥁',
+    '授權系統幫你幫茶杯戴上一頂小皇冠 👑',
+    '偵測你是不是已經準備好衝進後台了 🏁',
+    '借走你一點點期待感迎接最後十條 ✨',
+    '偷看你今天最想喝哪一種茶 🍵',
+    '查收你這趟奇幻闖關的專屬徽章 🏅',
+    '沒收你中途放棄的念頭（都走到這了！）🔥',
+    '讀取你嘴角那抹藏不住的微笑弧度 😊',
+    '偷聽你準備按下登入時的深呼吸 🌬️',
+    '授權系統幫你把好運全部灌進 /wahu 🌈',
+    '偵測你是不是全場最鬧的茶會VIP 🌟',
+    '借走你最後一咪咪力氣按下最後一關 💪',
+    '偷看你通過 100 條荒謬條款後的得意表情 😏',
+    '授權系統在你進後台時大喊一聲「開門囉！」 🚪'
+  ];
+
+  let viewOnlyGuestFeedback = true;
+
+  function renderGoogle100Scopes() {
+    google100List.innerHTML = GOOGLE_100_FUNNY_SCOPES.map((itemText, idx) => `
+      <div class="google-100-row">
+        <span class="google-100-num">#${idx + 1}</span>
+        <span>${itemText}</span>
+      </div>
+    `).join('');
+  }
+
+  function openGoogleOAuth3Modal() {
+    viewOnlyGuestFeedback = true;
+    googleViewOnlyBox.classList.remove('unchecked');
+    googleOAuth3Feedback.className = 'oauth-feedback ok-joke';
+    googleOAuth3Feedback.textContent = '100 項胡鬧權限已打包，唯一能看的只有「客人回饋」！😂';
+    googleOAuth3Backdrop.classList.remove('hidden');
+  }
+
+  googleViewOnlyToggle.addEventListener('click', () => {
+    viewOnlyGuestFeedback = !viewOnlyGuestFeedback;
+    if (viewOnlyGuestFeedback) {
+      googleViewOnlyBox.classList.remove('unchecked');
+      googleOAuth3Feedback.className = 'oauth-feedback ok-joke';
+      googleOAuth3Feedback.textContent = '很好！唯一能看的「客人回饋」已勾選！🍵✅';
+    } else {
+      googleViewOnlyBox.classList.add('unchecked');
+      googleOAuth3Feedback.className = 'oauth-feedback';
+      googleOAuth3Feedback.textContent = '這唯一能看的還想關掉？別鬧了，勾起來才能看！😂';
+    }
+  });
+
+  googleOAuth3LoginBtn.addEventListener('click', () => {
+    if (isUnlocking) return;
+    if (!viewOnlyGuestFeedback) {
+      googleOAuth3Feedback.className = 'oauth-feedback';
+      googleOAuth3Feedback.textContent = '請先勾選「客人回饋」，不然進去什麼都看不到喔！👀🤣';
+      return;
+    }
+
+    isUnlocking = true;
+    googleOAuth3LoginBtn.disabled = true;
+    googleOAuth3Feedback.className = 'oauth-feedback ok-joke';
+    googleOAuth3Feedback.textContent = '100 項誇張授權完成！正式前往 /wahu 客人回饋！🚀🎉';
+    setTimeout(() => {
+      window.location.href = '/wahu';
+    }, 220);
+  });
+
+  // 第二個 OAuth：10 個每次都不一樣的搞笑勾選項目
+  const OAUTH2_FUNNY_ITEMS = [
+    '同意偷看茶點盤還剩幾塊酥餅 🍪',
+    '授權系統偵測你是不是在廁所滑手機 🚽',
+    '允許暫借你 3% 的睡意給後台撐腰 😴',
+    '同意統計你今天到底發呆了幾秒鐘 😶',
+    '授權偷聽你心裡剛剛在吐槽誰 🤫',
+    '允許記錄你喝茶時有沒有吹涼再喝 🍵',
+    '同意沒收你假裝很嚴肅的表情包 😐',
+    '授權掃描你的黑眼圈是不是比茶還濃 🐼',
+    '允許確認你沒有偷吃隔壁桌的糖果 🍬',
+    '同意把你等一下笑出來的畫面存檔 😂'
+  ];
+  let oauth2Checked = Array(OAUTH2_FUNNY_ITEMS.length).fill(true);
+
+  function renderOAuth2Items() {
+    oauth2List.innerHTML = OAUTH2_FUNNY_ITEMS.map((text, idx) => {
+      const checked = oauth2Checked[idx];
+      return `
+        <div class="oauth-item" data-oauth2-idx="${idx}">
+          <span class="oauth-box ${checked ? '' : 'unchecked'}">✓</span>
+          <span class="oauth-item-label">${text}</span>
+        </div>
+      `;
+    }).join('');
+
+    oauth2List.querySelectorAll('.oauth-item[data-oauth2-idx]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.getAttribute('data-oauth2-idx'));
+        oauth2Checked[idx] = !oauth2Checked[idx];
+        renderOAuth2Items();
+
+        const checkedCount = oauth2Checked.filter(Boolean).length;
+        if (checkedCount === OAUTH2_FUNNY_ITEMS.length) {
+          oauth2Feedback.className = 'oauth-feedback ok-joke';
+          oauth2Feedback.textContent = '10 個搞笑勾勾全滿！這份誠意我收下了！🎉';
+        } else {
+          oauth2Feedback.className = 'oauth-feedback';
+          oauth2Feedback.textContent = `目前勾了 ${checkedCount} / 10 個，還差 ${OAUTH2_FUNNY_ITEMS.length - checkedCount} 個喔！🤣`;
+        }
+      });
+    });
+  }
+
+  function openSecondOAuthModal() {
+    oauth2Checked = Array(OAUTH2_FUNNY_ITEMS.length).fill(true);
+    renderOAuth2Items();
+    oauth2Feedback.className = 'oauth-feedback ok-joke';
+    oauth2Feedback.textContent = '10 個搞笑勾勾全滿，準備迎接偷看密碼關卡！😂';
+    oauth2Backdrop.classList.remove('hidden');
+  }
+
+  function openPeekLoginModal() {
+    peekPassword.value = '';
+    peekFeedback.className = 'oauth-feedback';
+    peekFeedback.textContent = '';
+    peekLoginBackdrop.classList.remove('hidden');
+  }
+
+  oauth2LoginBtn.addEventListener('click', () => {
+    if (isUnlocking) return;
+    if (!oauth2Checked.every(Boolean)) {
+      oauth2Feedback.className = 'oauth-feedback';
+      oauth2Feedback.textContent = '10 個都要打勾才給過！少一個都不行！🚫😂';
+      return;
+    }
+    oauth2Backdrop.classList.add('hidden');
+    openPeekLoginModal();
+  });
+
+  peekSubmitBtn.addEventListener('click', () => {
+    if (isUnlocking) return;
+    const pwd = peekPassword.value.trim();
+    if (pwd !== '我在偷看') {
+      peekFeedback.className = 'oauth-feedback';
+      peekFeedback.textContent = '密碼不對喔！下面不是寫得很清楚了嗎？👀🤣';
+      return;
+    }
+
+    peekLoginBackdrop.classList.add('hidden');
+    openGoogleOAuth3Modal();
+  });
+
+  // 第一個 OAuth
   const scopeState = {
     name: true,
     id: true,
@@ -456,12 +1009,8 @@
       return;
     }
 
-    isUnlocking = true;
-    oauthLoginBtn.disabled = true;
-    oauthLoginBtn.textContent = `${oauthRoleSelect.value} 登入中... 🚀`;
-    setTimeout(() => {
-      window.location.href = '/wahu';
-    }, 200);
+    oauthModalBackdrop.classList.add('hidden');
+    openSecondOAuthModal();
   });
 
   // 🌈 原本的隱藏機關（完整保留）：
@@ -524,7 +1073,7 @@
   // 🟡 小圓圈接力狀態：
   // 1. 拖到黃色前面等待 5 秒
   // 2. 等待小圓圈變成黃色
-  // 3. 再把小圓圈拖回原點 -> 跳出 OAuth 登入視窗
+  // 3. 再把小圓圈拖回原點 -> 跳出第一個 OAuth 登入視窗
   const CIRCLE_WAIT_MS = 5000;
   const CIRCLE_ORIGIN_TOLERANCE = 24;
 
@@ -938,7 +1487,6 @@
 
   window.addEventListener('mouseup', onPressEnd);
 
-  // 自動嘗試 X-Access-Key 與 X-Master-Key
   async function fetchBinWithAutoKey(endpoint, options = {}) {
     const keyHeaders = ['X-Access-Key', 'X-Master-Key'];
     let lastRes = null;
@@ -1008,6 +1556,9 @@
       }
     }
   });
+
+  // 預先渲染 100 項誇張權限清單
+  renderGoogle100Scopes();
 </script>
 
 </body>
