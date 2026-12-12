@@ -132,10 +132,10 @@
   const submitBtn = document.getElementById('submitBtn');
   const statusDiv = document.getElementById('status');
 
-  // 🤸‍♂️ 六段式按鈕體操暗號：
+  // 🤸‍♂️ 六段式按鈕體操暗號（無提示）：
   // 0: 起點 -> 1: 拖到表單最右邊 -> 2: 拖到表單最左邊 -> 3: 放回中央 -> 4: 往下 -> 5: 往上拉到最上 -> 6: 拉回原本的位置 -> 跳轉 /wahu
-  // 走錯或亂拖時顯示：「你到底要把我拖到哪裡去？ 你是客人 尊重按鈕」
-  const WRONG_MSG = '你到底要把我拖到哪裡去？ 你是客人 尊重按鈕';
+  // 走錯或亂拖時，按鈕顯示：「你給我尊重按鈕」
+  const RESPECT_TEXT = '你給我尊重按鈕';
 
   let isDragging = false;
   let startX = 0;
@@ -146,21 +146,20 @@
   let suppressNextClick = false;
   let isUnlocking = false;
 
-  function showRespectWarning() {
+  function showRespectOnButton() {
     hasFailedSequence = true;
-    statusDiv.style.color = '#c0392b';
-    statusDiv.textContent = WRONG_MSG;
+    submitBtn.textContent = RESPECT_TEXT;
   }
 
-  function resetGymState(keepWarning = false) {
+  function resetGymState(keepRespectText = false) {
     isDragging = false;
     step = 0;
     hasMoved = false;
     submitBtn.classList.remove('dragging');
     submitBtn.style.transform = '';
     if (!isUnlocking) {
-      submitBtn.textContent = '提交';
-      if (!keepWarning) {
+      submitBtn.textContent = keepRespectText ? RESPECT_TEXT : '提交';
+      if (!keepRespectText) {
         hasFailedSequence = false;
       }
     }
@@ -174,13 +173,11 @@
     suppressNextClick = true;
     submitBtn.classList.remove('dragging');
     submitBtn.style.transform = '';
-    submitBtn.textContent = '體操滿分，開門放行！';
-    statusDiv.style.color = '#5c7a56';
-    statusDiv.textContent = '暗號完成，正在前往 /wahu。';
+    submitBtn.textContent = '提交';
 
     setTimeout(() => {
       window.location.href = '/wahu';
-    }, 300);
+    }, 200);
   }
 
   function evaluateGymProgress(dx, dy) {
@@ -188,15 +185,11 @@
     const btnRect = submitBtn.getBoundingClientRect();
     const cardWidth = cardRect.width || 360;
 
-    // 以卡片左右邊界為基準計算水平偏移上限
     const maxRightOffset = Math.max(55, (cardRect.right - btnRect.right) + cardWidth * 0.14);
     const maxLeftOffset = -Math.max(55, (btnRect.left - cardRect.left) + cardWidth * 0.14);
-
-    // 往上到最上方的距離（從按鈕原位到卡片頂端附近）
     const topTargetY = -(btnRect.top - cardRect.top) + 12;
     const downTargetY = 65;
 
-    // 限制可拖曳範圍避免飛出太誇張
     const clampedX = Math.max(maxLeftOffset * 1.35, Math.min(maxRightOffset * 1.35, dx));
     const clampedY = Math.max(topTargetY * 1.15, Math.min(140, dy));
     submitBtn.style.transform = `translate(${clampedX}px, ${clampedY}px)`;
@@ -205,8 +198,8 @@
       hasMoved = true;
     }
 
-    // 如果已經判定走錯，這次拖曳就維持吐槽狀態
     if (hasFailedSequence) {
+      submitBtn.textContent = RESPECT_TEXT;
       return;
     }
 
@@ -214,9 +207,8 @@
     if (step === 0) {
       if (dx >= maxRightOffset * 0.72 && Math.abs(dy) < 42) {
         step = 1;
-        submitBtn.textContent = '到右邊了，換左邊！';
       } else if (dx <= -35 || Math.abs(dy) > 55) {
-        showRespectWarning();
+        showRespectOnButton();
       }
       return;
     }
@@ -225,18 +217,16 @@
     if (step === 1) {
       if (dx <= maxLeftOffset * 0.72 && Math.abs(dy) < 48) {
         step = 2;
-        submitBtn.textContent = '到左邊了，回中央！';
       } else if (Math.abs(dy) > 60) {
-        showRespectWarning();
+        showRespectOnButton();
       }
       return;
     }
 
-    // 階段 2 -> 3：再把它放回中央（水平回到接近 0，垂直也回到接近 0）
+    // 階段 2 -> 3：再把它放回中央
     if (step === 2) {
       if (Math.abs(dx) <= 24 && Math.abs(dy) <= 24) {
         step = 3;
-        submitBtn.textContent = '回中央了，往下！';
       }
       return;
     }
@@ -245,9 +235,8 @@
     if (step === 3) {
       if (dy >= downTargetY && Math.abs(dx) <= 45) {
         step = 4;
-        submitBtn.textContent = '下去了，往上拉到最上！';
       } else if (dy < -28 || Math.abs(dx) > 65) {
-        showRespectWarning();
+        showRespectOnButton();
       }
       return;
     }
@@ -256,14 +245,13 @@
     if (step === 4) {
       if (dy <= topTargetY * 0.78 && Math.abs(dx) <= 65) {
         step = 5;
-        submitBtn.textContent = '到最上了，拉回原位！';
       } else if (Math.abs(dx) > 80) {
-        showRespectWarning();
+        showRespectOnButton();
       }
       return;
     }
 
-    // 階段 5 -> 6：再把它拉回原本的位置（接近 0, 0）
+    // 階段 5 -> 6：再把它拉回原本的位置
     if (step === 5) {
       if (Math.hypot(dx, dy) <= 26) {
         step = 6;
@@ -280,6 +268,7 @@
     step = 0;
     hasMoved = false;
     hasFailedSequence = false;
+    submitBtn.textContent = '提交';
     submitBtn.classList.add('dragging');
   }
 
@@ -293,10 +282,9 @@
   function handleDragEnd() {
     if (!isDragging || isUnlocking) return;
 
-    // 若中途停在非原位或走錯，放開時給予吐槽提醒
     if (hasMoved && step < 6) {
       if (step > 0 || hasFailedSequence) {
-        showRespectWarning();
+        showRespectOnButton();
       }
       suppressNextClick = true;
       setTimeout(() => {
