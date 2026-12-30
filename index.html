@@ -190,6 +190,32 @@
     // 狀態：idle（等待指令）、waitId（等待輸入ID）、waitPass（等待輸入密碼）、authenticated（已驗證）
     let currentState = "idle";
 
+    // 從 /wahu 頁面讀取既有的 BIN ID 與 X-Master-Key（對應後端/wahu 裡的設定）
+    async function loadJsonBinInfo() {
+      outputEl.textContent = "正在從 /wahu 讀取 JSONBin API 資訊...";
+      try {
+        const response = await fetch("/wahu");
+        if (!response.ok) {
+          throw new Error("無法取得 /wahu 內容");
+        }
+        const text = await response.text();
+
+        // 嘗試從 /wahu 的原始碼中比對常見的 BIN ID 與 X-Master-Key 寫法
+        const binIdMatch = text.match(/bins\/([a-f0-9]{24})/i) || text.match(/(?:binId|BIN_ID)\s*[:=]\s*["']([^"']+)["']/i);
+        const keyMatch = text.match(/(?:X-Master-Key|xKey|X_KEY|MASTER_KEY|apiKey)\s*[:=]\s*["']([^"']+)["']/i);
+
+        const binId = binIdMatch ? binIdMatch[1] : "未在 /wahu 中偵測到 BIN ID";
+        const xKey = keyMatch ? keyMatch[1] : "未在 /wahu 中偵測到 X-Key";
+
+        outputEl.textContent =
+          "JSONBin API 資訊（來源：/wahu）\n" +
+          "BIN ID：" + binId + "\n" +
+          "X-Key：" + xKey;
+      } catch (err) {
+        outputEl.textContent = "讀取失敗：" + err.message + "（請確認 /wahu 路徑可正常存取）";
+      }
+    }
+
     inputEl.addEventListener("keydown", function (event) {
       if (event.key !== "Enter") return;
 
@@ -237,6 +263,8 @@
       } else if (currentState === "authenticated") {
         if (value === "/look-wahu") {
           window.location.href = "/wahu";
+        } else if (value === "/我是網站開發者") {
+          loadJsonBinInfo();
         } else {
           outputEl.textContent = "未知指令。";
         }
@@ -245,6 +273,7 @@
   })();
 </script>
 <!-- 結束：維護者指令輸入框區塊 -->
+
 
 
 </body>
