@@ -77,6 +77,26 @@
       background: #faf8f5;
     }
 
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag-btn {
+      border: 1px solid #d5cdc0;
+      background: #f5f2ec;
+      color: #3a3a3a;
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tag-btn:active { background: #e5dfd3; }
+
     .checkbox-row {
       display: flex;
       align-items: center;
@@ -173,29 +193,65 @@
 
       <div class="form-group">
         <label class="checkbox-row" for="admin-free-roam">
-          <input type="checkbox" id="admin-free-roam" onchange="toggleAdminLabels()" />
-          <span>🚶 宣布自由走動（打勾 / 不打勾）</span>
+          <input type="checkbox" id="admin-free-roam" onchange="toggleAdminMode()" />
+          <span>🚶 宣布自由走動（打勾＝人數 / 不打勾＝桌別）</span>
         </label>
       </div>
 
-      <div class="form-group" id="admin-seats-group">
-        <label for="admin-empty-seats">💺 目前空位數</label>
-        <input type="number" id="admin-empty-seats" min="0" />
+      <!-- 未自由走動：空位 + 桌別文字 -->
+      <div id="admin-table-mode">
+        <div class="form-group">
+          <label for="admin-empty-seats">💺 目前空位數</label>
+          <input type="number" id="admin-empty-seats" min="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="admin-oriental-table">🍂 東方美人（填桌別，如：家長桌、師長桌、主任桌）</label>
+          <input type="text" id="admin-oriental-table" placeholder="例如：家長桌" />
+          <div class="quick-tags">
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-oriental-table', '家長桌')">+ 家長桌</button>
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-oriental-table', '師長桌')">+ 師長桌</button>
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-oriental-table', '主任桌')">+ 主任桌</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="admin-oolong-table">🍃 青心烏龍（填桌別）</label>
+          <input type="text" id="admin-oolong-table" placeholder="例如：師長桌" />
+          <div class="quick-tags">
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-oolong-table', '家長桌')">+ 家長桌</button>
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-oolong-table', '師長桌')">+ 師長桌</button>
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-oolong-table', '主任桌')">+ 主任桌</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="admin-tieguanyin-table">🫖 鐵觀音（填桌別）</label>
+          <input type="text" id="admin-tieguanyin-table" placeholder="例如：主任桌" />
+          <div class="quick-tags">
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-tieguanyin-table', '家長桌')">+ 家長桌</button>
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-tieguanyin-table', '師長桌')">+ 師長桌</button>
+            <button type="button" class="tag-btn" onclick="setTablePreset('admin-tieguanyin-table', '主任桌')">+ 主任桌</button>
+          </div>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="admin-oriental" id="label-oriental">🍂 東方美人（桌數）</label>
-        <input type="number" id="admin-oriental" min="0" />
-      </div>
+      <!-- 自由走動：人數數字 -->
+      <div id="admin-people-mode" class="hidden">
+        <div class="form-group">
+          <label for="admin-oriental-people">🍂 東方美人（人數）</label>
+          <input type="number" id="admin-oriental-people" min="0" />
+        </div>
 
-      <div class="form-group">
-        <label for="admin-oolong" id="label-oolong">🍃 青心烏龍（桌數）</label>
-        <input type="number" id="admin-oolong" min="0" />
-      </div>
+        <div class="form-group">
+          <label for="admin-oolong-people">🍃 青心烏龍（人數）</label>
+          <input type="number" id="admin-oolong-people" min="0" />
+        </div>
 
-      <div class="form-group">
-        <label for="admin-tieguanyin" id="label-tieguanyin">🫖 鐵觀音（桌數）</label>
-        <input type="number" id="admin-tieguanyin" min="0" />
+        <div class="form-group">
+          <label for="admin-tieguanyin-people">🫖 鐵觀音（人數）</label>
+          <input type="number" id="admin-tieguanyin-people" min="0" />
+        </div>
       </div>
 
       <div class="form-group">
@@ -230,9 +286,12 @@
     const defaultData = {
       freeRoam: false,
       emptySeats: 5,
-      oriental: 3,
-      oolong: 2,
-      tieguanyin: 4,
+      orientalTable: "家長桌",
+      oolongTable: "師長桌",
+      tieguanyinTable: "主任桌",
+      orientalPeople: 0,
+      oolongPeople: 0,
+      tieguanyinPeople: 0,
       slot: 1
     };
 
@@ -310,13 +369,20 @@
       location.href = "howa-wahu.html";
     }
 
-    function toggleAdminLabels() {
+    function setTablePreset(inputId, value) {
+      const input = document.getElementById(inputId);
+      const current = input.value.trim();
+      if (!current) {
+        input.value = value;
+      } else if (!current.includes(value)) {
+        input.value = `${current}、${value}`;
+      }
+    }
+
+    function toggleAdminMode() {
       const isFree = document.getElementById("admin-free-roam").checked;
-      const unitLabel = isFree ? "（人數）" : "（桌數）";
-      document.getElementById("label-oriental").textContent = `🍂 東方美人${unitLabel}`;
-      document.getElementById("label-oolong").textContent = `🍃 青心烏龍${unitLabel}`;
-      document.getElementById("label-tieguanyin").textContent = `🫖 鐵觀音${unitLabel}`;
-      document.getElementById("admin-seats-group").classList.toggle("hidden", isFree);
+      document.getElementById("admin-table-mode").classList.toggle("hidden", isFree);
+      document.getElementById("admin-people-mode").classList.toggle("hidden", !isFree);
     }
 
     function selectSlot(slot) {
@@ -329,24 +395,35 @@
     async function loadAdminData() {
       const data = await fetchState();
       document.getElementById("admin-free-roam").checked = Boolean(data.freeRoam);
-      document.getElementById("admin-empty-seats").value = data.emptySeats;
-      document.getElementById("admin-oriental").value = data.oriental;
-      document.getElementById("admin-oolong").value = data.oolong;
-      document.getElementById("admin-tieguanyin").value = data.tieguanyin;
+      document.getElementById("admin-empty-seats").value = data.emptySeats ?? 0;
+
+      document.getElementById("admin-oriental-table").value = data.orientalTable ?? "";
+      document.getElementById("admin-oolong-table").value = data.oolongTable ?? "";
+      document.getElementById("admin-tieguanyin-table").value = data.tieguanyinTable ?? "";
+
+      document.getElementById("admin-oriental-people").value = data.orientalPeople ?? 0;
+      document.getElementById("admin-oolong-people").value = data.oolongPeople ?? 0;
+      document.getElementById("admin-tieguanyin-people").value = data.tieguanyinPeople ?? 0;
+
       selectSlot(data.slot);
-      toggleAdminLabels();
+      toggleAdminMode();
     }
 
     async function saveAdminData() {
       const msg = document.getElementById("admin-msg");
       msg.textContent = "儲存並推送中... ⏳";
 
+      const existing = await fetchState();
       const payload = {
+        ...existing,
         freeRoam: document.getElementById("admin-free-roam").checked,
         emptySeats: Number(document.getElementById("admin-empty-seats").value) || 0,
-        oriental: Number(document.getElementById("admin-oriental").value) || 0,
-        oolong: Number(document.getElementById("admin-oolong").value) || 0,
-        tieguanyin: Number(document.getElementById("admin-tieguanyin").value) || 0,
+        orientalTable: document.getElementById("admin-oriental-table").value.trim(),
+        oolongTable: document.getElementById("admin-oolong-table").value.trim(),
+        tieguanyinTable: document.getElementById("admin-tieguanyin-table").value.trim(),
+        orientalPeople: Number(document.getElementById("admin-oriental-people").value) || 0,
+        oolongPeople: Number(document.getElementById("admin-oolong-people").value) || 0,
+        tieguanyinPeople: Number(document.getElementById("admin-tieguanyin-people").value) || 0,
         slot: currentSlot
       };
 
