@@ -185,9 +185,9 @@
       orientalTable: "家長桌",
       oolongTable: "師長桌",
       tieguanyinTable: "主任桌",
-      orientalPeople: 0,
-      oolongPeople: 0,
-      tieguanyinPeople: 0,
+      orientalPeople: 20,
+      oolongPeople: 20,
+      tieguanyinPeople: 20,
       slot: 1
     };
 
@@ -221,9 +221,9 @@
         badge.textContent = "🚶 目前模式：自由走動（顯示人數）";
         seatsBox.classList.add("hidden");
 
-        document.getElementById("display-oriental").textContent = `${Number(data.orientalPeople) || 0} 人`;
-        document.getElementById("display-oolong").textContent = `${Number(data.oolongPeople) || 0} 人`;
-        document.getElementById("display-tieguanyin").textContent = `${Number(data.tieguanyinPeople) || 0} 人`;
+        document.getElementById("display-oriental").textContent = `${Number(data.orientalPeople ?? 20)} 人`;
+        document.getElementById("display-oolong").textContent = `${Number(data.oolongPeople ?? 20)} 人`;
+        document.getElementById("display-tieguanyin").textContent = `${Number(data.tieguanyinPeople ?? 20)} 人`;
       } else {
         badge.textContent = "🪑 目前模式：分桌入座（桌別）";
         seatsBox.classList.remove("hidden");
