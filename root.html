@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>📈 茶會流量總覽 (/root)</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --primary: #4a6b53;
+      --primary-dark: #35503c;
+      --accent: #b88a44;
+      --danger: #c0564b;
+      --border: #e2dbd0;
+      --muted: #6e6e6e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: #2c2c2c;
+      padding: 16px;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { font-size: 20px; margin: 0; color: var(--primary-dark); }
+    h2 { font-size: 16px; margin: 0 0 10px; color: var(--primary-dark); }
+    .refresh-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid #d5e0d7; background: #edf2ee; font-size: 20px; cursor: pointer;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: #f7f4ee; border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .stat-box .num { font-size: 30px; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px; border-radius: 12px;
+      border: 1px solid #d5cdc0; font-size: 16px; background: #faf8f5;
+    }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      background: var(--primary); color: #fff; margin-top: 6px;
+    }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: #e9e4da; color: #333; }
+    .tip {
+      font-size: 12px; color: var(--muted); background: #f5f2ec;
+      padding: 10px 12px; border-radius: 12px; line-height: 1.6;
+    }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 6px; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .err { color: var(--danger); font-size: 14px; text-align: center; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 登入頁 -->
+    <div id="view-login" class="card">
+      <h1>🔐 流量後台登入 (/root)</h1>
+      <p style="font-size:13px;color:var(--muted);">可用表單登入，也支援 <code>?</code> 查詢字串一鍵登入 👇</p>
+
+      <div class="form-group">
+        <label>🆔 帳號</label>
+        <input id="login-id" type="text" placeholder="root" autocapitalize="none" />
+      </div>
+      <div class="form-group">
+        <label>🔑 密碼</label>
+        <input id="login-pw" type="password" placeholder="輸入密碼" />
+      </div>
+      <button class="btn" onclick="manualLogin()">進入流量總覽 🚀</button>
+      <div id="login-err" class="err"></div>
+
+      <div class="tip" style="margin-top:14px;">
+        <strong>支援的「?」登入方式：</strong><br/>
+        • <code>?id=root&amp;password=tea2027</code><br/>
+        • <code>?key=tea2027</code><br/>
+        • <code>?token=root2027</code><br/>
+        • <code>?root=tea2027</code>
+      </div>
+    </div>
+
+    <!-- 流量儀表板 -->
+    <div id="view-stats" class="hidden">
+      <div class="card">
+        <div class="header">
+          <h1>📊 茶會流量統計</h1>
+          <button class="refresh-btn" onclick="loadStats()">🔄</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="num" id="stat-total">0</div>
+            <div class="lbl">👥 總進場人數</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="stat-door">0</div>
+            <div class="lbl">🚪 門口 (?src=door)</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="stat-home">0</div>
+            <div class="lbl">🏠 主頁按鈕 (?from=home&amp;in=Button)</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="stat-direct">0</div>
+            <div class="lbl">✨ 直接開 / 其他</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🕒 最近進場紀錄（最多 30 筆）</h2>
+        <div id="recent-list">載入中...</div>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-danger" onclick="resetStats()">🧹 清空流量統計</button>
+        <button class="btn btn-secondary" onclick="location.href='howa.html'">🍵 回前台</button>
+        <button class="btn btn-secondary" onclick="logout()">🚪 登出</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; padding:12px 0 28px; font-size:14px;">
+    <a href="/402-/howa.html" style="color:#35503c; font-weight:700; text-decoration:underline;">
+      🍵 查看目前茶會即時更新狀況
+    </a>
+  </div>
+
+  <script>
+    const JSONBIN_CONFIG = {
+      BIN_ID: "6b36323820bef432c7505552",
+      API_KEY: "$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm"
+    };
+
+    const ROOT_ID = "root";
+    const ROOT_PW = "tea2027";
+    const SESSION_KEY = "howa_root_auth";
+    const STORAGE_KEY = "howa_tea_party_data";
+
+    function checkQueryLogin() {
+      const p = new URLSearchParams(window.location.search);
+      const id = p.get("id");
+      const pw = p.get("password");
+      const key = p.get("key");
+      const token = p.get("token");
+      const rootParam = p.get("root");
+
+      const okByQuery =
+        (id === ROOT_ID && pw === ROOT_PW) ||
+        key === ROOT_PW ||
+        token === "root2027" ||
+        rootParam === ROOT_PW;
+
+      if (okByQuery) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      }
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        openDashboard();
+      }
+    }
+
+    function manualLogin() {
+      const id = document.getElementById("login-id").value.trim();
+      const pw = document.getElementById("login-pw").value.trim();
+      if (id === ROOT_ID && pw === ROOT_PW) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        openDashboard();
+      } else {
+        document.getElementById("login-err").textContent = "❌ 帳號或密碼不對喔！";
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      location.href = "root.html";
+    }
+
+    function openDashboard() {
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-stats").classList.remove("hidden");
+      loadStats();
+    }
+
+    async function fetchState() {
+      if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.API_KEY) {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.BIN_ID}/latest`, {
+          headers: { "X-Master-Key": JSONBIN_CONFIG.API_KEY }
+        });
+        const json = await res.json();
+        return json.record || {};
+      }
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    }
+
+    async function loadStats() {
+      const data = await fetchState();
+      const s = data.stats || {};
+      document.getElementById("stat-total").textContent = s.total || 0;
+      document.getElementById("stat-door").textContent = s.door || 0;
+      document.getElementById("stat-home").textContent = s.homeButton || 0;
+      document.getElementById("stat-direct").textContent = s.direct || 0;
+
+      const list = document.getElementById("recent-list");
+      const recent = Array.isArray(s.recent) ? s.recent : [];
+      if (!recent.length) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:13px;">目前還沒有進場紀錄 🌱</div>`;
+        return;
+      }
+      list.innerHTML = recent.map(item => `
+        <div class="log-item">
+          <div>
+            <strong>${item.label || item.source}</strong><br/>
+            <span style="color:var(--muted);">${item.query || ""}</span>
+          </div>
+          <span>${item.time || ""}</span>
+        </div>
+      `).join("");
+    }
+
+    async function resetStats() {
+      if (!confirm("確定要清空所有流量統計嗎？")) return;
+      const current = await fetchState();
+      const next = {
+        ...current,
+        stats: { door: 0, homeButton: 0, direct: 0, total: 0, recent: [] }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.API_KEY) {
+        await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.BIN_ID}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_CONFIG.API_KEY
+          },
+          body: JSON.stringify(next)
+        });
+      }
+      loadStats();
+    }
+
+    checkQueryLogin();
+  </script>
+</body>
+</html>
