@@ -90,14 +90,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       padding: 14px 12px;
       border-bottom: 1px solid var(--border);
       font-size: 17px;
     }
 
     .tea-row:last-child { border-bottom: none; }
-    .tea-name { font-weight: 600; }
-    .tea-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .tea-name { font-weight: 600; flex-shrink: 0; }
+    .tea-val { font-size: 18px; font-weight: 800; color: var(--accent); text-align: right; }
 
     .slot-list {
       display: grid;
@@ -146,15 +147,15 @@
       <div>
         <div class="tea-row">
           <span class="tea-name">🍂 東方美人</span>
-          <span class="tea-val" id="display-oriental">0 桌</span>
+          <span class="tea-val" id="display-oriental">-</span>
         </div>
         <div class="tea-row">
           <span class="tea-name">🍃 青心烏龍</span>
-          <span class="tea-val" id="display-oolong">0 桌</span>
+          <span class="tea-val" id="display-oolong">-</span>
         </div>
         <div class="tea-row">
           <span class="tea-name">🫖 鐵觀音</span>
-          <span class="tea-val" id="display-tieguanyin">0 桌</span>
+          <span class="tea-val" id="display-tieguanyin">-</span>
         </div>
       </div>
     </div>
@@ -181,9 +182,12 @@
     const defaultData = {
       freeRoam: false,
       emptySeats: 5,
-      oriental: 3,
-      oolong: 2,
-      tieguanyin: 4,
+      orientalTable: "家長桌",
+      oolongTable: "師長桌",
+      tieguanyinTable: "主任桌",
+      orientalPeople: 0,
+      oolongPeople: 0,
+      tieguanyinPeople: 0,
       slot: 1
     };
 
@@ -212,20 +216,23 @@
 
       const badge = document.getElementById("status-badge");
       const seatsBox = document.getElementById("seats-box");
-      const unit = data.freeRoam ? "人" : "桌";
 
       if (data.freeRoam) {
         badge.textContent = "🚶 目前模式：自由走動（顯示人數）";
         seatsBox.classList.add("hidden");
-      } else {
-        badge.textContent = "🪑 目前模式：分桌入座（顯示桌數）";
-        seatsBox.classList.remove("hidden");
-        document.getElementById("display-empty-seats").textContent = data.emptySeats;
-      }
 
-      document.getElementById("display-oriental").textContent = `${data.oriental} ${unit}`;
-      document.getElementById("display-oolong").textContent = `${data.oolong} ${unit}`;
-      document.getElementById("display-tieguanyin").textContent = `${data.tieguanyin} ${unit}`;
+        document.getElementById("display-oriental").textContent = `${Number(data.orientalPeople) || 0} 人`;
+        document.getElementById("display-oolong").textContent = `${Number(data.oolongPeople) || 0} 人`;
+        document.getElementById("display-tieguanyin").textContent = `${Number(data.tieguanyinPeople) || 0} 人`;
+      } else {
+        badge.textContent = "🪑 目前模式：分桌入座（桌別）";
+        seatsBox.classList.remove("hidden");
+        document.getElementById("display-empty-seats").textContent = Number(data.emptySeats) || 0;
+
+        document.getElementById("display-oriental").textContent = data.orientalTable || "未安排";
+        document.getElementById("display-oolong").textContent = data.oolongTable || "未安排";
+        document.getElementById("display-tieguanyin").textContent = data.tieguanyinTable || "未安排";
+      }
 
       document.querySelectorAll("#front-slots .slot-item").forEach(el => {
         el.classList.toggle("active", Number(el.dataset.slot) === Number(data.slot));
