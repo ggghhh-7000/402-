@@ -77,6 +77,39 @@
       background: #faf8f5;
     }
 
+    /* 數字框左右加/減列 */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper input[type="number"] {
+      text-align: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex: 1;
+    }
+
+    .step-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid #cfc6b8;
+      background: #f2ede3;
+      color: var(--primary-dark);
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-btn:active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .quick-tags {
       display: flex;
       flex-wrap: wrap;
@@ -202,7 +235,11 @@
       <div id="admin-table-mode">
         <div class="form-group">
           <label for="admin-empty-seats">💺 目前空位數</label>
-          <input type="number" id="admin-empty-seats" min="0" />
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepValue('admin-empty-seats', -1)">－</button>
+            <input type="number" id="admin-empty-seats" min="0" />
+            <button type="button" class="step-btn" onclick="stepValue('admin-empty-seats', 1)">＋</button>
+          </div>
         </div>
 
         <div class="form-group">
@@ -236,21 +273,33 @@
         </div>
       </div>
 
-      <!-- 自由走動：人數數字 -->
+      <!-- 自由走動：人數數字（預設 20 + 左右加/減） -->
       <div id="admin-people-mode" class="hidden">
         <div class="form-group">
-          <label for="admin-oriental-people">🍂 東方美人（人數）</label>
-          <input type="number" id="admin-oriental-people" min="0" />
+          <label for="admin-oriental-people">🍂 東方美人（人數，預設 20）</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepValue('admin-oriental-people', -1)">－</button>
+            <input type="number" id="admin-oriental-people" min="0" />
+            <button type="button" class="step-btn" onclick="stepValue('admin-oriental-people', 1)">＋</button>
+          </div>
         </div>
 
         <div class="form-group">
-          <label for="admin-oolong-people">🍃 青心烏龍（人數）</label>
-          <input type="number" id="admin-oolong-people" min="0" />
+          <label for="admin-oolong-people">🍃 青心烏龍（人數，預設 20）</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepValue('admin-oolong-people', -1)">－</button>
+            <input type="number" id="admin-oolong-people" min="0" />
+            <button type="button" class="step-btn" onclick="stepValue('admin-oolong-people', 1)">＋</button>
+          </div>
         </div>
 
         <div class="form-group">
-          <label for="admin-tieguanyin-people">🫖 鐵觀音（人數）</label>
-          <input type="number" id="admin-tieguanyin-people" min="0" />
+          <label for="admin-tieguanyin-people">🫖 鐵觀音（人數，預設 20）</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepValue('admin-tieguanyin-people', -1)">－</button>
+            <input type="number" id="admin-tieguanyin-people" min="0" />
+            <button type="button" class="step-btn" onclick="stepValue('admin-tieguanyin-people', 1)">＋</button>
+          </div>
         </div>
       </div>
 
@@ -289,13 +338,19 @@
       orientalTable: "家長桌",
       oolongTable: "師長桌",
       tieguanyinTable: "主任桌",
-      orientalPeople: 0,
-      oolongPeople: 0,
-      tieguanyinPeople: 0,
+      orientalPeople: 20,
+      oolongPeople: 20,
+      tieguanyinPeople: 20,
       slot: 1
     };
 
     let currentSlot = 1;
+
+    function stepValue(inputId, delta) {
+      const input = document.getElementById(inputId);
+      const current = Number(input.value) || 0;
+      input.value = Math.max(0, current + delta);
+    }
 
     async function fetchState() {
       if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.API_KEY) {
@@ -395,15 +450,15 @@
     async function loadAdminData() {
       const data = await fetchState();
       document.getElementById("admin-free-roam").checked = Boolean(data.freeRoam);
-      document.getElementById("admin-empty-seats").value = data.emptySeats ?? 0;
+      document.getElementById("admin-empty-seats").value = data.emptySeats ?? 5;
 
       document.getElementById("admin-oriental-table").value = data.orientalTable ?? "";
       document.getElementById("admin-oolong-table").value = data.oolongTable ?? "";
       document.getElementById("admin-tieguanyin-table").value = data.tieguanyinTable ?? "";
 
-      document.getElementById("admin-oriental-people").value = data.orientalPeople ?? 0;
-      document.getElementById("admin-oolong-people").value = data.oolongPeople ?? 0;
-      document.getElementById("admin-tieguanyin-people").value = data.tieguanyinPeople ?? 0;
+      document.getElementById("admin-oriental-people").value = data.orientalPeople ?? 20;
+      document.getElementById("admin-oolong-people").value = data.oolongPeople ?? 20;
+      document.getElementById("admin-tieguanyin-people").value = data.tieguanyinPeople ?? 20;
 
       selectSlot(data.slot);
       toggleAdminMode();
@@ -417,13 +472,13 @@
       const payload = {
         ...existing,
         freeRoam: document.getElementById("admin-free-roam").checked,
-        emptySeats: Number(document.getElementById("admin-empty-seats").value) || 0,
+        emptySeats: Math.max(0, Number(document.getElementById("admin-empty-seats").value) || 0),
         orientalTable: document.getElementById("admin-oriental-table").value.trim(),
         oolongTable: document.getElementById("admin-oolong-table").value.trim(),
         tieguanyinTable: document.getElementById("admin-tieguanyin-table").value.trim(),
-        orientalPeople: Number(document.getElementById("admin-oriental-people").value) || 0,
-        oolongPeople: Number(document.getElementById("admin-oolong-people").value) || 0,
-        tieguanyinPeople: Number(document.getElementById("admin-tieguanyin-people").value) || 0,
+        orientalPeople: Math.max(0, Number(document.getElementById("admin-oriental-people").value) || 0),
+        oolongPeople: Math.max(0, Number(document.getElementById("admin-oolong-people").value) || 0),
+        tieguanyinPeople: Math.max(0, Number(document.getElementById("admin-tieguanyin-people").value) || 0),
         slot: currentSlot
       };
 
