@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🔐 茶會後台管理 (/howa-wahu.html)</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --primary: #4a6b53;
+      --primary-dark: #35503c;
+      --text: #2c2c2c;
+      --muted: #6e6e6e;
+      --border: #e2dbd0;
+      --danger: #c0564b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    h1 { font-size: 20px; margin: 0; color: var(--primary-dark); }
+
+    .refresh-btn {
+      background: #edf2ee;
+      border: 1px solid #d5e0d7;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d5cdc0;
+      font-size: 16px;
+      background: #faf8f5;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: #f8f4ec;
+      border-radius: 12px;
+      border: 1px solid #e4d8c3;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--primary);
+    }
+
+    .slot-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .slot-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #d0c8bb;
+      background: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slot-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .btn-secondary { background: #e9e4da; color: #333; margin-top: 10px; }
+    .btn-danger { background: var(--danger); margin-top: 10px; }
+
+    .status-msg { text-align: center; font-size: 13px; color: var(--primary); margin-top: 10px; min-height: 20px; }
+    .error-msg { color: var(--danger); font-size: 14px; text-align: center; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 登入畫面 -->
+    <div id="view-login" class="card">
+      <h1>🔐 後台管理登入</h1>
+      <p style="font-size: 13px; color: var(--muted); margin: 4px 0 16px;">
+        請輸入帳號密碼進入 howa-wahu.html
+      </p>
+
+      <div class="form-group">
+        <label for="login-id">🆔 帳號</label>
+        <input type="text" id="login-id" placeholder="admin" autocapitalize="none" />
+      </div>
+
+      <div class="form-group">
+        <label for="login-pw">🔑 密碼</label>
+        <input type="password" id="login-pw" placeholder="請輸入密碼" />
+      </div>
+
+      <button class="btn" onclick="handleManualLogin()">登入後台 🚀</button>
+      <div class="error-msg" id="login-error"></div>
+    </div>
+
+    <!-- 後台控制畫面 -->
+    <div id="view-admin" class="card hidden">
+      <div class="header">
+        <h1>🛠️ 茶會後台控制</h1>
+        <button class="refresh-btn" onclick="loadAdminData()" title="同步最新資料">🔄</button>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row" for="admin-free-roam">
+          <input type="checkbox" id="admin-free-roam" onchange="toggleAdminLabels()" />
+          <span>🚶 宣布自由走動（打勾 / 不打勾）</span>
+        </label>
+      </div>
+
+      <div class="form-group" id="admin-seats-group">
+        <label for="admin-empty-seats">💺 目前空位數</label>
+        <input type="number" id="admin-empty-seats" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="admin-oriental" id="label-oriental">🍂 東方美人（桌數）</label>
+        <input type="number" id="admin-oriental" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="admin-oolong" id="label-oolong">🍃 青心烏龍（桌數）</label>
+        <input type="number" id="admin-oolong" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="admin-tieguanyin" id="label-tieguanyin">🫖 鐵觀音（桌數）</label>
+        <input type="number" id="admin-tieguanyin" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label>⏰ 推送時段</label>
+        <div class="slot-list">
+          <button type="button" class="slot-btn" data-slot="1" onclick="selectSlot(1)">1</button>
+          <button type="button" class="slot-btn" data-slot="2" onclick="selectSlot(2)">2</button>
+          <button type="button" class="slot-btn" data-slot="3" onclick="selectSlot(3)">3</button>
+          <button type="button" class="slot-btn" data-slot="4" onclick="selectSlot(4)">4</button>
+        </div>
+      </div>
+
+      <button class="btn" onclick="saveAdminData()">💾 更新並 Push 到前台</button>
+      <button class="btn btn-secondary" onclick="location.href='howa.html'">👀 前往前台 howa.html</button>
+      <button class="btn btn-danger" onclick="logout()">🚪 登出後台</button>
+      <div class="status-msg" id="admin-msg"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const JSONBIN_CONFIG = {
+      BIN_ID: "6b36323820bef432c7505552",
+      API_KEY: "$2a$10$Q3e6T7l53HKgJr3pc5tuW.5dTGTAyi6948TrSpoe7mNIZm6kaRMbm"
+    };
+
+    const ADMIN_ID = "admin";
+    const ADMIN_PW = "tea2027";
+    const STORAGE_KEY = "howa_tea_party_data";
+    const SESSION_KEY = "howa_admin_logged_in";
+
+    const defaultData = {
+      freeRoam: false,
+      emptySeats: 5,
+      oriental: 3,
+      oolong: 2,
+      tieguanyin: 4,
+      slot: 1
+    };
+
+    let currentSlot = 1;
+
+    async function fetchState() {
+      if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.API_KEY) {
+        try {
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.BIN_ID}/latest`, {
+            headers: { "X-Master-Key": JSONBIN_CONFIG.API_KEY }
+          });
+          if (!res.ok) throw new Error("JSONBin 讀取失敗");
+          const json = await res.json();
+          const record = json.record || {};
+          return { ...defaultData, ...record };
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? { ...defaultData, ...JSON.parse(saved) } : { ...defaultData };
+    }
+
+    async function saveState(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.API_KEY) {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.BIN_ID}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": JSONBIN_CONFIG.API_KEY
+          },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error("JSONBin 寫入失敗");
+      }
+    }
+
+    function showAdmin() {
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-admin").classList.remove("hidden");
+      loadAdminData();
+    }
+
+    function checkAutoLogin() {
+      const params = new URLSearchParams(window.location.search);
+      const qId = params.get("id");
+      const qPw = params.get("password");
+
+      if (qId === ADMIN_ID && qPw === ADMIN_PW) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      }
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        showAdmin();
+      }
+    }
+
+    function handleManualLogin() {
+      const id = document.getElementById("login-id").value.trim();
+      const pw = document.getElementById("login-pw").value.trim();
+      const err = document.getElementById("login-error");
+
+      if (id === ADMIN_ID && pw === ADMIN_PW) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        err.textContent = "";
+        showAdmin();
+      } else {
+        err.textContent = "❌ 帳號或密碼錯誤，請再試一次！";
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      location.href = "howa-wahu.html";
+    }
+
+    function toggleAdminLabels() {
+      const isFree = document.getElementById("admin-free-roam").checked;
+      const unitLabel = isFree ? "（人數）" : "（桌數）";
+      document.getElementById("label-oriental").textContent = `🍂 東方美人${unitLabel}`;
+      document.getElementById("label-oolong").textContent = `🍃 青心烏龍${unitLabel}`;
+      document.getElementById("label-tieguanyin").textContent = `🫖 鐵觀音${unitLabel}`;
+      document.getElementById("admin-seats-group").classList.toggle("hidden", isFree);
+    }
+
+    function selectSlot(slot) {
+      currentSlot = Number(slot);
+      document.querySelectorAll(".slot-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.slot) === currentSlot);
+      });
+    }
+
+    async function loadAdminData() {
+      const data = await fetchState();
+      document.getElementById("admin-free-roam").checked = Boolean(data.freeRoam);
+      document.getElementById("admin-empty-seats").value = data.emptySeats;
+      document.getElementById("admin-oriental").value = data.oriental;
+      document.getElementById("admin-oolong").value = data.oolong;
+      document.getElementById("admin-tieguanyin").value = data.tieguanyin;
+      selectSlot(data.slot);
+      toggleAdminLabels();
+    }
+
+    async function saveAdminData() {
+      const msg = document.getElementById("admin-msg");
+      msg.textContent = "儲存並推送中... ⏳";
+
+      const payload = {
+        freeRoam: document.getElementById("admin-free-roam").checked,
+        emptySeats: Number(document.getElementById("admin-empty-seats").value) || 0,
+        oriental: Number(document.getElementById("admin-oriental").value) || 0,
+        oolong: Number(document.getElementById("admin-oolong").value) || 0,
+        tieguanyin: Number(document.getElementById("admin-tieguanyin").value) || 0,
+        slot: currentSlot
+      };
+
+      try {
+        await saveState(payload);
+        msg.textContent = "✅ 已成功更新並 Push 到前台！";
+      } catch (err) {
+        msg.textContent = "❌ 推送失敗，請檢查 JSONBin 設定";
+      }
+    }
+
+    checkAutoLogin();
+  </script>
+</body>
+</html>
