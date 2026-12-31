@@ -312,7 +312,8 @@
           query: source.query,
           time: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
         });
-        stats.recent = stats.recent.slice(0, 30);
+        stats.recent = stats.recent.slice(0, 100); // 保留最近 100 筆
+
 
         await saveState({ ...current, stats });
       } catch (err) {
