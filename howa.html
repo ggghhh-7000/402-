@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🍵 茶會人數與分桌</title>
+  <title>🍵 茶會即時狀況</title>
   <style>
     :root {
       --bg: #f6f3ee;
@@ -26,13 +26,13 @@
       padding: 16px;
     }
 
-    .container { max-width: 480px; margin: 0 auto; }
+    .container { max-width: 520px; margin: 0 auto; }
 
     .card {
       background: var(--card);
       border-radius: 18px;
       padding: 20px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border);
     }
@@ -42,11 +42,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    h1 { font-size: 20px; margin: 0; color: var(--primary-dark); }
-    h2 { font-size: 17px; margin: 0 0 12px; color: var(--primary-dark); }
+    h1 { font-size: 21px; margin: 0; color: var(--primary-dark); }
 
     .refresh-btn {
       background: #edf2ee;
@@ -60,83 +59,95 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: transform 0.2s;
     }
-
-    .refresh-btn:active { transform: rotate(180deg) scale(0.92); }
 
     .badge-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .badge {
-      display: inline-block;
-      font-size: 12px;
-      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
       border-radius: 99px;
-      background: #f5ebd6;
+      background: #edf2ee;
+      color: var(--primary-dark);
+    }
+
+    .badge.free {
+      background: #fff3db;
       color: #8c6623;
-      font-weight: 600;
     }
 
-    .badge.source {
-      background: #e8f0eb;
-      color: #2f4f3a;
-    }
-
-    .highlight-box {
-      background: #f2f7f3;
-      border: 1.5px solid #c9dccd;
-      border-radius: 14px;
+    .seat-box {
+      background: #f7f4ee;
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 16px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .highlight-box .label { font-size: 14px; color: var(--muted); }
-    .highlight-box .value { font-size: 38px; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .seat-num {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .seat-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
 
     .tea-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 14px 12px;
+      padding: 14px 10px;
       border-bottom: 1px solid var(--border);
-      font-size: 17px;
-    }
-
-    .tea-row:last-child { border-bottom: none; }
-    .tea-name { font-weight: 600; flex-shrink: 0; }
-    .tea-val { font-size: 18px; font-weight: 800; color: var(--accent); text-align: right; }
-
-    .slot-list {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .slot-item {
-      text-align: center;
-      padding: 12px 4px;
-      border-radius: 12px;
-      background: #f0ece5;
-      color: #888;
-      font-weight: 700;
       font-size: 16px;
     }
 
-    .slot-item.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(74, 107, 83, 0.35);
+    .tea-row:last-child { border-bottom: none; }
+    .tea-name { font-weight: 700; }
+    .tea-val { font-weight: 800; color: var(--primary-dark); font-size: 18px; }
+
+    .slot-wrap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    .status-msg { text-align: center; font-size: 13px; color: var(--primary); margin-top: 12px; }
+    .slot-pill {
+      text-align: center;
+      padding: 10px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #faf8f5;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .slot-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .status-msg {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -144,23 +155,21 @@
   <div class="container">
     <div class="card">
       <div class="header">
-        <h1>🍵 茶會人數與分桌</h1>
-        <button class="refresh-btn" onclick="loadAndRender()" title="重新整理">🔄</button>
+        <h1>🍵 茶會即時狀況</h1>
+        <button type="button" class="refresh-btn" onclick="loadFrontData()" title="重新整理">🔄</button>
       </div>
 
       <div class="badge-row">
-        <div id="status-badge" class="badge">🪑 目前模式：分桌入座</div>
-        <div id="entry-source-badge" class="badge source">✨ 辨識中...</div>
+        <div id="mode-badge" class="badge">🪑 分桌模式</div>
+        <div id="slot-badge" class="badge">⏰ 第 1 時段</div>
       </div>
 
-      <!-- 未宣布自由走動時才顯示空位 -->
-      <div id="seats-box" class="highlight-box">
-        <div class="label">目前有</div>
-        <div class="value" id="display-empty-seats">0</div>
-        <div class="label">個空位</div>
+      <div id="seat-section" class="seat-box">
+        <div class="seat-num" id="display-empty-seats">-</div>
+        <div class="seat-label">🪑 目前剩餘空位</div>
       </div>
 
-      <div>
+      <div class="tea-list">
         <div class="tea-row">
           <span class="tea-name">🍂 東方美人</span>
           <span class="tea-val" id="display-oriental">-</span>
@@ -177,15 +186,19 @@
     </div>
 
     <div class="card">
-      <h2>⏰ 目前時段</h2>
-      <div class="slot-list" id="front-slots">
-        <div class="slot-item" data-slot="1">1</div>
-        <div class="slot-item" data-slot="2">2</div>
-        <div class="slot-item" data-slot="3">3</div>
-        <div class="slot-item" data-slot="4">4</div>
+      <div style="font-size:15px;font-weight:700;color:var(--primary-dark);">⏰ 目前時段</div>
+      <div class="slot-wrap" id="front-slots">
+        <div class="slot-pill" data-slot="1">第 1 場</div>
+        <div class="slot-pill" data-slot="2">第 2 場</div>
+        <div class="slot-pill" data-slot="3">第 3 場</div>
+        <div class="slot-pill" data-slot="4">第 4 場</div>
       </div>
-      <div class="status-msg" id="front-msg"></div>
+      <div id="front-msg" class="status-msg">載入最新資料中...</div>
     </div>
+  </div>
+
+  <div style="text-align:center; padding:10px 0 28px; font-size:13px;">
+    <a href="howa-wahu.html" style="color:#6e6e6e; text-decoration:none;">🛠️ 維護者入口</a>
   </div>
 
   <script>
@@ -195,7 +208,6 @@
     };
 
     const STORAGE_KEY = "howa_tea_party_data";
-    const VISIT_SESSION_KEY = "howa_visit_counted_v1";
 
     const defaultData = {
       freeRoam: false,
@@ -217,30 +229,30 @@
     };
 
     function detectSource() {
-      const params = new URLSearchParams(window.location.search);
-      const src = (params.get("src") || "").toLowerCase();
-      const from = (params.get("from") || "").toLowerCase();
-      const inParam = (params.get("in") || "").toLowerCase();
+      const p = new URLSearchParams(window.location.search);
+      const src = (p.get("src") || "").toLowerCase();
+      const from = (p.get("from") || "").toLowerCase();
+      const inParam = (p.get("in") || "").toLowerCase();
 
       if (src === "door") {
-        return {
-          key: "door",
-          query: "?src=door",
-          label: "🚪 門口 QR Code"
-        };
+        return { key: "door", label: "🚪 門口掃碼", query: window.location.search || "?src=door" };
       }
       if (from === "home" && inParam === "button") {
-        return {
-          key: "homeButton",
-          query: "?from=home&in=Button",
-          label: "🏠 主頁按鈕帶過來"
-        };
+        return { key: "homeButton", label: "🏠 主頁按鈕", query: window.location.search || "?from=home&in=Button" };
       }
-      return {
-        key: "direct",
-        query: window.location.search || "(無)",
-        label: "✨ 直接開啟 / 其他"
-      };
+      return { key: "direct", label: "✨ 直接開啟 / 其他", query: window.location.search || "直接開啟" };
+    }
+
+    function formatDateTime(dateObj) {
+      return dateObj.toLocaleString("zh-TW", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
     }
 
     async function fetchState() {
@@ -286,16 +298,56 @@
       }
     }
 
-    async function trackVisitOnce() {
-      const source = detectSource();
-      const badge = document.getElementById("entry-source-badge");
-      if (badge) badge.textContent = source.label;
+    function renderFront(data) {
+      const isFree = Boolean(data.freeRoam);
+      const slot = Number(data.slot || 1);
 
-      if (sessionStorage.getItem(VISIT_SESSION_KEY)) return;
-      sessionStorage.setItem(VISIT_SESSION_KEY, source.key);
+      const modeBadge = document.getElementById("mode-badge");
+      modeBadge.textContent = isFree ? "🚶 自由走動中" : "🪑 分桌模式";
+      modeBadge.classList.toggle("free", isFree);
+
+      document.getElementById("slot-badge").textContent = `⏰ 第 ${slot} 時段`;
+      document.getElementById("seat-section").classList.toggle("hidden", isFree);
+
+      if (isFree) {
+        document.getElementById("display-oriental").textContent = `${data.orientalPeople ?? 20} 人`;
+        document.getElementById("display-oolong").textContent = `${data.oolongPeople ?? 20} 人`;
+        document.getElementById("display-tieguanyin").textContent = `${data.tieguanyinPeople ?? 20} 人`;
+      } else {
+        document.getElementById("display-empty-seats").textContent = data.emptySeats ?? 0;
+        document.getElementById("display-oriental").textContent = data.orientalTable || "待安排";
+        document.getElementById("display-oolong").textContent = data.oolongTable || "待安排";
+        document.getElementById("display-tieguanyin").textContent = data.tieguanyinTable || "待安排";
+      }
+
+      document.querySelectorAll("#front-slots .slot-pill").forEach(el => {
+        el.classList.toggle("active", Number(el.dataset.slot) === slot);
+      });
+
+      const updatedText = data.updatedAt ? formatDateTime(new Date(data.updatedAt)) : "剛剛";
+      document.getElementById("front-msg").textContent = `最後更新：${updatedText} ✅`;
+    }
+
+    async function loadFrontData() {
+      const data = await fetchState();
+      renderFront(data);
+    }
+
+    async function trackVisitOnce() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("preview") === "1") return; // 預覽模式不計入
+
+      const sessionKey = "howa_visit_counted_v2";
+      if (sessionStorage.getItem(sessionKey)) return;
+
+      const source = detectSource();
+      sessionStorage.setItem(sessionKey, source.key);
 
       try {
         const current = await fetchState();
+        const now = new Date();
+        const dateTimeStr = formatDateTime(now);
+
         const stats = {
           door: Number(current.stats?.door) || 0,
           homeButton: Number(current.stats?.homeButton) || 0,
@@ -310,63 +362,20 @@
           source: source.key,
           label: source.label,
           query: source.query,
-          time: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+          slot: Number(current.slot || 1),
+          ts: now.toISOString(),
+          time: dateTimeStr
         });
-        stats.recent = stats.recent.slice(0, 100); // 保留最近 100 筆
-
+        stats.recent = stats.recent.slice(0, 100); // 最多保留 100 筆
 
         await saveState({ ...current, stats });
       } catch (err) {
-        console.error("流量統計寫入失敗：", err);
+        console.error("紀錄流量失敗：", err);
       }
     }
 
-    async function loadAndRender() {
-      const msg = document.getElementById("front-msg");
-      msg.textContent = "更新中... 🔄";
-      const data = await fetchState();
-
-      const badge = document.getElementById("status-badge");
-      const seatsBox = document.getElementById("seats-box");
-
-      if (data.freeRoam) {
-        badge.textContent = "🚶 目前模式：自由走動（顯示人數）";
-        seatsBox.classList.add("hidden");
-
-        document.getElementById("display-oriental").textContent = `${Number(data.orientalPeople ?? 20)} 人`;
-        document.getElementById("display-oolong").textContent = `${Number(data.oolongPeople ?? 20)} 人`;
-        document.getElementById("display-tieguanyin").textContent = `${Number(data.tieguanyinPeople ?? 20)} 人`;
-      } else {
-        badge.textContent = "🪑 目前模式：分桌入座（桌別）";
-        seatsBox.classList.remove("hidden");
-        document.getElementById("display-empty-seats").textContent = Number(data.emptySeats) || 0;
-
-        document.getElementById("display-oriental").textContent = data.orientalTable || "未安排";
-        document.getElementById("display-oolong").textContent = data.oolongTable || "未安排";
-        document.getElementById("display-tieguanyin").textContent = data.tieguanyinTable || "未安排";
-      }
-
-      document.querySelectorAll("#front-slots .slot-item").forEach(el => {
-        el.classList.toggle("active", Number(el.dataset.slot) === Number(data.slot));
-      });
-
-      const now = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      msg.textContent = `已於 ${now} 同步最新狀態 ✅`;
-    }
-
-    (async () => {
-      const source = detectSource();
-      const badge = document.getElementById("entry-source-badge");
-      if (badge) badge.textContent = source.label;
-      await loadAndRender();
-      await trackVisitOnce();
-    })();
+    loadFrontData();
+    trackVisitOnce();
   </script>
-
-  <div style="text-align:center; padding:16px 0 28px; font-size:14px;">
-    <a href="howa-wahu.html" style="color:#6e6e6e; font-weight:700; text-decoration:underline;">
-      🛠️ 維護者進入
-    </a>
-  </div>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>📈 茶會流量總覽 (/root) 查看大家都是怎麼進入查看還剩幾個空位網站（/howa)的</title>
+  <title>📈 茶會流量總覽 (/root)</title>
   <style>
     :root {
       --bg: #f6f3ee;
@@ -15,7 +15,9 @@
       --border: #e2dbd0;
       --muted: #6e6e6e;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", sans-serif;
@@ -23,68 +25,122 @@
       color: #2c2c2c;
       padding: 16px;
     }
+
     .container { max-width: 520px; margin: 0 auto; }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
     }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
     h1 { font-size: 20px; margin: 0; color: var(--primary-dark); }
     h2 { font-size: 16px; margin: 0 0 10px; color: var(--primary-dark); }
+
     .refresh-btn {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: 1px solid #d5e0d7; background: #edf2ee; font-size: 20px; cursor: pointer;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid #d5e0d7;
+      background: #edf2ee;
+      font-size: 20px;
+      cursor: pointer;
     }
+
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
     .stat-box {
-      background: #f7f4ee; border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; text-align: center;
+      background: #f7f4ee;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
     }
+
     .stat-box .num { font-size: 30px; font-weight: 800; color: var(--primary); }
     .stat-box .lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+
     input {
-      width: 100%; padding: 12px; border-radius: 12px;
-      border: 1px solid #d5cdc0; font-size: 16px; background: #faf8f5;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #d5cdc0;
+      font-size: 16px;
+      background: #faf8f5;
     }
+
     .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
-      font-size: 15px; font-weight: 700; cursor: pointer;
-      background: var(--primary); color: #fff; margin-top: 6px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      margin-top: 6px;
     }
+
     .btn-danger { background: var(--danger); }
     .btn-secondary { background: #e9e4da; color: #333; }
+
     .log-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 6px; border-bottom: 1px solid var(--border); font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
     }
+
     .log-item:last-child { border-bottom: none; }
+
+    .log-time {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .err { color: var(--danger); font-size: 14px; text-align: center; margin-top: 8px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
-
     <!-- 登入頁（不公開寫出查詢字串登入格式） -->
     <div id="view-login" class="card">
       <h1>🔐 流量後台登入 (/root)</h1>
       <p style="font-size:13px;color:var(--muted);">請輸入帳號與密碼驗證身分 🍵</p>
 
       <div class="form-group">
-        <label>🆔 帳號</label>
+        <label for="login-id">🆔 帳號</label>
         <input id="login-id" type="text" placeholder="請輸入帳號" autocapitalize="none" />
       </div>
+
       <div class="form-group">
-        <label>🔑 密碼</label>
+        <label for="login-pw">🔑 密碼</label>
         <input id="login-pw" type="password" placeholder="請輸入密碼" />
       </div>
-      <button class="btn" onclick="manualLogin()">進入流量總覽 🚀</button>
+
+      <button type="button" class="btn" onclick="manualLogin()">進入流量總覽 🚀</button>
       <div id="login-err" class="err"></div>
     </div>
 
@@ -92,8 +148,8 @@
     <div id="view-stats" class="hidden">
       <div class="card">
         <div class="header">
-          <h1>📊 茶會流量統計 （統計茶會人數即時更新網站的瀏覽資料）（/howa)</h1>
-          <button class="refresh-btn" onclick="loadStats()">🔄</button>
+          <h1>📊 茶會流量統計</h1>
+          <button type="button" class="refresh-btn" onclick="loadStats()" title="重新整理">🔄</button>
         </div>
 
         <div class="grid-2">
@@ -122,16 +178,16 @@
       </div>
 
       <div class="card">
-        <button class="btn btn-danger" onclick="resetStats()">🧹 清空流量統計</button>
-        <button class="btn btn-secondary" onclick="location.href='howa.html'">🍵 回前台</button>
-        <button class="btn btn-secondary" onclick="logout()">🚪 登出</button>
+        <button type="button" class="btn btn-secondary" onclick="exportStatsCSV()">📥 匯出 CSV 留底反思</button>
+        <button type="button" class="btn btn-danger" onclick="resetStats()">🧹 清空流量統計</button>
+        <button type="button" class="btn btn-secondary" onclick="location.href='howa.html'">🍵 回前台</button>
+        <button type="button" class="btn btn-secondary" onclick="logout()">🚪 登出</button>
       </div>
     </div>
-
   </div>
 
   <div style="text-align:center; padding:12px 0 28px; font-size:14px;">
-    <a href="howa.html" style="color:#35503c; font-weight:700; text-decoration:underline;">
+    <a href="/402-/howa.html" style="color:#35503c; font-weight:700; text-decoration:underline;">
       🍵 查看目前茶會即時更新狀況
     </a>
   </div>
@@ -200,6 +256,24 @@
       loadStats();
     }
 
+    function formatVisitTime(item) {
+      if (item && item.ts) {
+        const d = new Date(item.ts);
+        if (!Number.isNaN(d.getTime())) {
+          return d.toLocaleString("zh-TW", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+          });
+        }
+      }
+      return (item && item.time) ? item.time : "-";
+    }
+
     async function fetchState() {
       if (JSONBIN_CONFIG.BIN_ID && JSONBIN_CONFIG.API_KEY) {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_CONFIG.BIN_ID}/latest`, {
@@ -225,15 +299,37 @@
         list.innerHTML = `<div style="color:var(--muted);font-size:13px;">目前還沒有進場紀錄 🌱</div>`;
         return;
       }
+
       list.innerHTML = recent.map(item => `
         <div class="log-item">
           <div>
             <strong>${item.label || item.source}</strong><br/>
             <span style="color:var(--muted);">${item.query || ""}</span>
           </div>
-          <span>${item.time || ""}</span>
+          <span class="log-time">${formatVisitTime(item)}</span>
         </div>
       `).join("");
+    }
+
+    async function exportStatsCSV() {
+      const data = await fetchState();
+      const rows = Array.isArray(data.stats?.recent) ? data.stats.recent : [];
+      const header = ["datetime", "source", "label", "slot", "query"];
+      const lines = [
+        header.join(","),
+        ...rows.map(r => [
+          formatVisitTime(r),
+          r.source ?? "",
+          r.label ?? "",
+          r.slot ?? "",
+          r.query ?? ""
+        ].map(v => `"${String(v).replaceAll('"', '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `howa-stats-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     }
 
     async function resetStats() {
