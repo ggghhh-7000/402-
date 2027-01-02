@@ -16,3 +16,15 @@ wiki : GitHub Wiki  https://github.com/ggghhh-7000/402-/wiki
 Code Support ：ai 
 
 .github/workflows/*.yml is Waste ！ 😃
+
+
+You Can Look This Website’s Code
+
+ home （Home page）
+
+ Link: https://github.com/ggghhh-7000/402-/blob/main/index.html
+
+
+/howa (查看人數用）
+
+Link: https://github.com/ggghhh-7000/402-/blob/main/howa.html
